@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# MARYAM STUDIO — استودیو طراحی مریم
+Sitemap: /sitemap.xml

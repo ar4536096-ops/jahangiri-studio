@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply font-sans bg-lilac-50 text-ink antialiased;
+    overscroll-behavior: none;
+  }
+  ::selection {
+    @apply bg-lilac-300;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all duration-200 select-none active:scale-[.97] disabled:opacity-40 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply bg-lilac-600 text-white shadow-soft hover:bg-lilac-700 hover:shadow-pop;
+  }
+  .btn-soft {
+    @apply bg-lilac-100 text-lilac-800 hover:bg-lilac-200;
+  }
+  .btn-ghost {
+    @apply text-ink/75 hover:bg-lilac-100 hover:text-ink;
+  }
+  .btn-danger {
+    @apply bg-red-50 text-red-600 hover:bg-red-100;
+  }
+  .card {
+    @apply bg-white rounded-2xl shadow-soft border border-lilac-100;
+  }
+  .input {
+    @apply w-full rounded-xl border border-lilac-200 bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-ink/35 focus:border-lilac-500 focus:ring-4 focus:ring-lilac-100;
+  }
+  .label {
+    @apply block text-xs font-bold text-ink/55 mb-1.5;
+  }
+  .rail-btn {
+    @apply relative flex items-center justify-center w-12 h-12 rounded-2xl text-ink/60 hover:bg-white hover:text-lilac-700 transition-all duration-200;
+  }
+  .rail-btn.active {
+    @apply bg-white text-lilac-700 shadow-soft;
+  }
+  .section-title {
+    @apply text-xs font-black text-ink/45 tracking-wide mb-3;
+  }
+}
+
+/* ── Fabric.js ─────────────────────────────────── */
+.canvas-container {
+  direction: ltr !important;
+  box-shadow: 0 24px 60px rgba(20, 18, 26, 0.18);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.canvas-container canvas {
+  touch-action: none;
+}
+
+/* ── اسکرول‌بار ────────────────────────────────── */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #d0bcef transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #d0bcef;
+  border-radius: 8px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── انیمیشن‌ها ────────────────────────────────── */
+@keyframes float-orb {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(24px, -30px) scale(1.08);
+  }
+}
+.orb {
+  animation: float-orb 9s ease-in-out infinite;
+}
