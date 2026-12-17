@@ -137,11 +137,11 @@ export default function ToolRail({ mobile }: Props) {
       onClick={onClick}
       title={label}
       aria-label={label}
-      className={`rail-btn shrink-0 ${active ? 'active' : ''} ${mobile ? 'flex-col !w-14 !h-14 gap-0.5' : ''}`}
+      className={`rail-btn shrink-0 flex-col gap-1 !w-14 !h-14 ${active ? 'active' : ''}`}
     >
-      <Icon className={mobile ? 'w-5 h-5' : 'w-5 h-5'} />
-      {mobile && <span className="text-[9px] font-bold leading-none">{label}</span>}
-      {active && !mobile && <span className="absolute -end-[13px] top-1/2 -translate-y-1/2 w-1 h-6 rounded-full bg-lilac-600" />}
+      <Icon className="w-5 h-5" />
+      <span className="text-[9px] font-bold leading-none">{label}</span>
+      {active && <span className="absolute -end-[14px] top-1/2 -translate-y-1/2 w-1 h-6 rounded-full bg-lilac-600" />}
     </button>
   ));
 

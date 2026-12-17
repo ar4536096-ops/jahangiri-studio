@@ -1,4 +1,4 @@
-/** پنل قالب‌ها — ۲۰ قالب واقعی با پیش‌نمایش رندرشده */
+/** پنل قالب‌ها — ۲۲ قالب واقعی با پیش‌نمایش رندرشده */
 import { useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import {
@@ -14,10 +14,20 @@ import { useStudio } from '../StudioPage';
 export default function TemplatesPanel() {
   const { canvas, applyTemplate } = useStudio();
   const [cat, setCat] = useState<TemplateCategory | 'all'>('all');
+  const [query, setQuery] = useState('');
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
-  const list = cat === 'all' ? TEMPLATES : TEMPLATES.filter((t) => t.category === cat);
+  const q = query.trim();
+  const list = TEMPLATES.filter((t) => {
+    const inCat = cat === 'all' || t.category === cat;
+    const inQ =
+      !q ||
+      t.name.includes(q) ||
+      t.tags.some((tag) => tag.includes(q)) ||
+      t.id.includes(q);
+    return inCat && inQ;
+  });
 
   useEffect(() => {
     let alive = true;
@@ -52,6 +62,25 @@ export default function TemplatesPanel() {
     <div className="space-y-4 animate-fade-in">
       <div className="flex items-center justify-between">
         <p className="section-title !mb-0">کتابخانه قالب‌ها ({TEMPLATES.length})</p>
+      </div>
+
+      <div className="relative">
+        <input
+          className="input !py-2.5 ps-9 text-xs"
+          placeholder="جستجو در قالب‌ها… مثلاً: ساعت، ریاضی، قاب"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <svg
+          className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-ink/35"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+        </svg>
       </div>
 
       <div className="flex flex-wrap gap-1.5">

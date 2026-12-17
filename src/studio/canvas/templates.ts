@@ -1,10 +1,10 @@
 /**
- * کتابخانهٔ ۲۰ قالب آمادهٔ MARYAM STUDIO
+ * کتابخانهٔ ۲۲ قالب آمادهٔ JAHANGIRI STUDIO
  * هر قالب یک تابع واقعی است که اشکال و متون قابل ویرایش می‌سازد؛
  * پیش‌نمایش با رندر واقعی همان تابع تولید می‌شود (نه تصویر ثابت).
  */
 import { fabric } from 'fabric';
-import { makeFrame, makeFlower, makeStar, makeHeart, makeLeaf } from '../../lib/shapes';
+import { makeFrame, makeFlower, makeStar, makeHeart, makeLeaf, makeClock, makePlaceValueTable } from '../../lib/shapes';
 
 export const PAGE_W = 794;
 export const PAGE_H = 1123;
@@ -178,7 +178,7 @@ function nameDateRow(y = 156): fabric.Object[] {
   ];
 }
 
-function footer(text = 'MARYAM STUDIO — استودیو طراحی مریم', color = '#8D99AE'): fabric.Object[] {
+function footer(text = 'JAHANGIRI STUDIO — استودیو جهانگیری', color = '#8D99AE'): fabric.Object[] {
   return [
     L(56, PAGE_H - 66, PAGE_W - 56, PAGE_H - 66, { stroke: color, strokeWidth: 1.5, name: 'footer-rule' }),
     T(text, {
@@ -200,7 +200,7 @@ function scoreBox(label = 'نمره'): fabric.Object[] {
   ];
 }
 
-/* ─────────────────────── ۲۰ قالب ─────────────────────── */
+/* ─────────────────────── ۲۲ قالب ─────────────────────── */
 
 export const TEMPLATES: TemplateDef[] = [
   /* ۱–۶: کاربرگ‌های پایه‌های اول تا ششم */
@@ -443,7 +443,7 @@ export const TEMPLATES: TemplateDef[] = [
           );
         }
       }
-      objs.push(...scoreBox('جمع نمره'), ...footer('تمرین ریاضی — MARYAM STUDIO'));
+      objs.push(...scoreBox('جمع نمره'), ...footer('تمرین ریاضی — JAHANGIRI STUDIO'));
       addAll(c, objs);
     },
   },
@@ -501,7 +501,7 @@ export const TEMPLATES: TemplateDef[] = [
         ),
         T('شکل آزمایش خود را بکشید:', { x: PAGE_W - 56, y: 730, size: 22, color: '#00867C', name: 'h3' }),
         R(56, 772, PAGE_W - 112, 260, { rx: 16, ry: 16, stroke: '#2EC4B6', strokeWidth: 3, fill: '#FFFFFF', strokeDashArray: [10, 8], name: 'draw-box' }),
-        ...footer('علوم تجربی — MARYAM STUDIO'),
+        ...footer('علوم تجربی — JAHANGIRI STUDIO'),
       ]);
     },
   },
@@ -605,7 +605,7 @@ export const TEMPLATES: TemplateDef[] = [
           color: '#2B2D42',
           name: 'feature-body',
         }),
-        ...footer('روزنامهٔ دیواری — MARYAM STUDIO', '#14121A'),
+        ...footer('روزنامهٔ دیواری — JAHANGIRI STUDIO', '#14121A'),
       );
       addAll(c, objs);
     },
@@ -918,7 +918,7 @@ export const TEMPLATES: TemplateDef[] = [
           align: 'center',
           name: 'year',
         }),
-        ...footer('MARYAM STUDIO', '#D0BCEF'),
+        ...footer('JAHANGIRI STUDIO', '#D0BCEF'),
       ]);
     },
   },
@@ -1087,9 +1087,109 @@ export const TEMPLATES: TemplateDef[] = [
         R(56, PAGE_H - 190, PAGE_W - 112, 96, { fill: '#EDF2F4', stroke: '#2B2D42', strokeWidth: 3, rx: 12, ry: 12, name: 'total-box' }),
         T('جمع نمرات:', { x: PAGE_W - 100, y: PAGE_H - 156, size: 28, weight: 'bold', color: '#E63946', name: 'total-label' }),
         L(200, PAGE_H - 118, 100, PAGE_H - 118, { stroke: '#E63946', strokeWidth: 3, name: 'total-line' }),
-        ...footer('امتحان نهایی — MARYAM STUDIO'),
+        ...footer('امتحان نهایی — JAHANGIRI STUDIO'),
       );
       addAll(c, objs);
+    },
+  },
+
+  /* ۲۱–۲۲: ساعت و جدول ارقام */
+  {
+    id: 'clock-practice',
+    name: 'برگهٔ تمرین ساعت',
+    category: 'subject',
+    tags: ['ساعت', 'زمان', 'عقربه', 'ریاضی'],
+    build: (c) => {
+      c.backgroundColor = '#FFFDF7';
+      addAll(c, [
+        ...headerBar('برگهٔ تمرین ساعت', '#E63946', 'خواندن ساعت عقربه‌ای'),
+        ...nameDateRow(),
+        T('ساعت هر صفحه را بنویسید:', { x: PAGE_W - 56, y: 236, size: 22, color: '#E63946', name: 'hint' }),
+      ]);
+      const times: Array<[number, number]> = [
+        [2, 0],
+        [5, 30],
+        [8, 15],
+        [10, 45],
+      ];
+      const cellW = (PAGE_W - 112) / 2;
+      times.forEach(([h, m], i) => {
+        const col = i % 2;
+        const cx = col === 0 ? PAGE_W - 56 - cellW / 2 : 56 + cellW / 2;
+        const row = Math.floor(i / 2);
+        const top = 300 + row * 390;
+        addAll(c, [
+          makeClock({
+            left: cx - 95,
+            top,
+            size: 190,
+            hour: h,
+            minute: m,
+            accent: '#E63946',
+            name: `clock-${i + 1}`,
+          }),
+          T('ساعت چند است؟', {
+            x: cx,
+            y: top + 214,
+            size: 22,
+            align: 'center',
+            color: '#2B2D42',
+            name: `q-${i + 1}`,
+          }),
+          L(cx - 120, top + 278, cx + 120, top + 278, {
+            stroke: '#F4A261',
+            strokeWidth: 3,
+            strokeDashArray: [3, 8],
+            strokeLineCap: 'round',
+            name: `answer-line-${i + 1}`,
+          }),
+        ]);
+      });
+      addAll(c, [...scoreBox('نمره'), ...footer('ساعت و زمان — JAHANGIRI STUDIO')]);
+    },
+  },
+  {
+    id: 'place-value',
+    name: 'برگهٔ جدول ارقام',
+    category: 'subject',
+    tags: ['دهگان', 'صدگان', 'هزارگان', 'ارقام', 'جدول'],
+    build: (c) => {
+      c.backgroundColor = '#FFFFFF';
+      const tableW = 116 * 4;
+      addAll(c, [
+        ...headerBar('جدول دهگان، صدگان و هزارگان', '#432A6B', 'ارقام مکانی عدد'),
+        ...nameDateRow(),
+        T('۳۴۵۷ = ۳ هزار + ۴ صد + ۵ ده + ۷ یک', {
+          x: PAGE_W / 2,
+          y: 234,
+          size: 28,
+          align: 'center',
+          weight: 'bold',
+          color: '#7C4EC2',
+          name: 'example-decomposition',
+        }),
+        T('عدد ۳۴۵۷ را در جدول بنویسید:', { x: PAGE_W - 56, y: 306, size: 22, color: '#432A6B', name: 'h1' }),
+        makePlaceValueTable({
+          columns: ['هزارگان', 'صدگان', 'دهگان', 'یکان'],
+          rows: 2,
+          example: ['۳', '۴', '۵', '۷'],
+          left: (PAGE_W - tableW) / 2,
+          top: 348,
+          name: 'table-1',
+        }),
+        T('عدد ۲۸۶۴ را تجزیه کنید:', { x: PAGE_W - 56, y: 620, size: 22, color: '#432A6B', name: 'h2' }),
+        makePlaceValueTable({
+          columns: ['هزارگان', 'صدگان', 'دهگان', 'یکان'],
+          rows: 2,
+          left: (PAGE_W - tableW) / 2,
+          top: 660,
+          name: 'table-2',
+        }),
+        T('تجزیهٔ عدد:', { x: PAGE_W - 56, y: 900, size: 22, color: '#432A6B', name: 'h3' }),
+        ...writeLines(PAGE_W - 56, 960, 56, 2, 52, '#D0BCEF'),
+        ...scoreBox('نمره'),
+        ...footer('ارقام مکانی — JAHANGIRI STUDIO'),
+      ]);
     },
   },
 ];

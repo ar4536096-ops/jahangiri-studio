@@ -30,9 +30,9 @@ export default function ExportDialog({ onClose }: Props) {
   const [fmt, setFmt] = useState<Fmt>('pdf');
   const [mult, setMult] = useState(3);
   const [busy, setBusy] = useState(false);
-  const [filename, setFilename] = useState(project.name || 'maryam-studio');
+  const [filename, setFilename] = useState(project.name || 'jahangiri-studio');
 
-  const safeName = filename.trim().replace(/[^\w؀-ۿ\- .]+/g, '_') || 'maryam-studio';
+  const safeName = filename.trim().replace(/[^\w؀-ۿ\- .]+/g, '_') || 'jahangiri-studio';
 
   const run = async () => {
     if (!canvas) return;

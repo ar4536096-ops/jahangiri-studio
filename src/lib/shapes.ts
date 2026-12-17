@@ -252,3 +252,291 @@ export function makeFrame(
   });
   return group;
 }
+
+/* ───────────────── ساعت آموزشی واقعی ───────────────── */
+
+export interface ClockOptions {
+  left?: number;
+  top?: number;
+  /** قطر ساعت بر حسب پیکسل */
+  size?: number;
+  hour?: number;
+  minute?: number;
+  face?: string;
+  ring?: string;
+  accent?: string;
+  name?: string;
+}
+
+const FA_DIGITS = ['۱۲', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹', '۱۰', '۱۱'];
+
+/**
+ * ساعت عقربه‌ای واقعی: صفحه، ۶۰ تیک، ارقام فارسی و عقربه‌های ساعت و دقیقه
+ * بر پایهٔ زمان داده‌شده. عقربه‌ها پس از گروه‌بندی قابل جابه‌جایی هستند.
+ */
+export function makeClock(opts: ClockOptions = {}): fabric.Group {
+  const size = opts.size ?? 220;
+  const R = size / 2;
+  const hour = ((opts.hour ?? 3) % 12 + 12) % 12;
+  const minute = Math.max(0, Math.min(59, Math.round(opts.minute ?? 0)));
+  const face = opts.face ?? '#FFFFFF';
+  const ring = opts.ring ?? '#14121A';
+  const accent = opts.accent ?? '#EF6461';
+  const parts: fabric.Object[] = [];
+
+  // صفحهٔ ساعت
+  parts.push(
+    new fabric.Circle({
+      radius: R,
+      fill: face,
+      stroke: ring,
+      strokeWidth: Math.max(4, size * 0.022),
+      originX: 'center',
+      originY: 'center',
+      left: R,
+      top: R,
+      name: 'clock-face',
+    }),
+  );
+
+  // تیک‌های ریز (۴۸ تا)
+  let minor = '';
+  for (let i = 0; i < 60; i++) {
+    if (i % 5 === 0) continue;
+    const a = ((i * 6 - 90) * Math.PI) / 180;
+    const r1 = R - size * 0.035;
+    const r2 = R - size * 0.015;
+    minor += `M ${(R + r1 * Math.cos(a)).toFixed(2)} ${(R + r1 * Math.sin(a)).toFixed(2)} L ${(R + r2 * Math.cos(a)).toFixed(2)} ${(R + r2 * Math.sin(a)).toFixed(2)} `;
+  }
+  parts.push(
+    new fabric.Path(minor, {
+      fill: '',
+      stroke: '#B9B4C7',
+      strokeWidth: Math.max(1, size * 0.006),
+      strokeLineCap: 'round',
+      selectable: false,
+      evented: false,
+      name: 'ticks-minor',
+    }),
+  );
+
+  // تیک‌های درشت (۱۲ تا)
+  let major = '';
+  for (let i = 0; i < 12; i++) {
+    const a = ((i * 30 - 90) * Math.PI) / 180;
+    const r1 = R - size * 0.075;
+    const r2 = R - size * 0.02;
+    major += `M ${(R + r1 * Math.cos(a)).toFixed(2)} ${(R + r1 * Math.sin(a)).toFixed(2)} L ${(R + r2 * Math.cos(a)).toFixed(2)} ${(R + r2 * Math.sin(a)).toFixed(2)} `;
+  }
+  parts.push(
+    new fabric.Path(major, {
+      fill: '',
+      stroke: ring,
+      strokeWidth: Math.max(2, size * 0.014),
+      strokeLineCap: 'round',
+      selectable: false,
+      evented: false,
+      name: 'ticks-major',
+    }),
+  );
+
+  // ارقام فارسی
+  const numR = R - size * 0.16;
+  for (let i = 0; i < 12; i++) {
+    const a = ((i * 30 - 90) * Math.PI) / 180;
+    parts.push(
+      new fabric.Text(FA_DIGITS[i], {
+        left: R + numR * Math.cos(a),
+        top: R + numR * Math.sin(a),
+        originX: 'center',
+        originY: 'center',
+        fontSize: Math.max(11, size * 0.085),
+        fontFamily: 'Vazirmatn',
+        fontWeight: 'bold',
+        fill: ring,
+        selectable: false,
+        evented: false,
+        name: `num-${i}`,
+      }),
+    );
+  }
+
+  // عقربهٔ ساعت
+  const hAngle = (hour + minute / 60) * 30;
+  parts.push(
+    new fabric.Rect({
+      left: R,
+      top: R,
+      width: Math.max(7, size * 0.038),
+      height: R * 0.52,
+      originX: 'center',
+      originY: 'bottom',
+      angle: hAngle,
+      fill: accent,
+      rx: 4,
+      ry: 4,
+      selectable: false,
+      evented: false,
+      name: 'hour-hand',
+    }),
+  );
+
+  // عقربهٔ دقیقه
+  const mAngle = minute * 6;
+  parts.push(
+    new fabric.Rect({
+      left: R,
+      top: R,
+      width: Math.max(5, size * 0.026),
+      height: R * 0.74,
+      originX: 'center',
+      originY: 'bottom',
+      angle: mAngle,
+      fill: ring,
+      rx: 3,
+      ry: 3,
+      selectable: false,
+      evented: false,
+      name: 'minute-hand',
+    }),
+  );
+
+  // سرعقربه
+  parts.push(
+    new fabric.Circle({
+      radius: Math.max(6, size * 0.035),
+      fill: accent,
+      stroke: face,
+      strokeWidth: 2,
+      originX: 'center',
+      originY: 'center',
+      left: R,
+      top: R,
+      selectable: false,
+      evented: false,
+      name: 'clock-cap',
+    }),
+  );
+
+  return new fabric.Group(parts, {
+    left: opts.left ?? 120,
+    top: opts.top ?? 120,
+    name: opts.name ?? 'clock',
+    borderColor: '#9B6FD8',
+    cornerColor: '#7C4EC2',
+    cornerStyle: 'circle',
+    transparentCorners: false,
+  });
+}
+
+/* ───────── جدول دهگان / صدگان / هزارگان (ارقام مکانی) ───────── */
+
+export interface PlaceValueOptions {
+  left?: number;
+  top?: number;
+  /** از چپ به راست؛ یکان همیشه ستون راست */
+  columns?: string[];
+  rows?: number;
+  /** ردیف نمونهٔ پرشده (ارقام) */
+  example?: string[];
+  headerColor?: string;
+  headerAlt?: string;
+  name?: string;
+}
+
+export const PLACE_SETS: Array<{ id: string; label: string; columns: string[] }> = [
+  { id: 'd3', label: 'جدول ۳ رقمی (صدگان)', columns: ['صدگان', 'دهگان', 'یکان'] },
+  { id: 'd4', label: 'جدول ۴ رقمی (هزارگان)', columns: ['هزارگان', 'صدگان', 'دهگان', 'یکان'] },
+  { id: 'd5', label: 'جدول ۵ رقمی', columns: ['ده‌هزارگان', 'هزارگان', 'صدگان', 'دهگان', 'یکان'] },
+];
+
+/** جدول ارقام مکانی — سرتیتر رنگی + سطرهای تمرین خالی */
+export function makePlaceValueTable(opts: PlaceValueOptions = {}): fabric.Group {
+  const columns = opts.columns ?? ['هزارگان', 'صدگان', 'دهگان', 'یکان'];
+  const rows = Math.max(1, opts.rows ?? 2);
+  const cellW = 116;
+  const headerH = 58;
+  const cellH = 76;
+  const w = cellW * columns.length;
+  const h = headerH + cellH * rows;
+  const c1 = opts.headerColor ?? '#432A6B';
+  const c2 = opts.headerAlt ?? '#7C4EC2';
+  const parts: fabric.Object[] = [];
+
+  columns.forEach((label, i) => {
+    const x = i * cellW;
+    // سرتیتر
+    parts.push(
+      new fabric.Rect({
+        left: x,
+        top: 0,
+        width: cellW,
+        height: headerH,
+        fill: i % 2 === 0 ? c1 : c2,
+        stroke: '#14121A',
+        strokeWidth: 2,
+        selectable: false,
+        evented: false,
+        name: `pv-head-${i}`,
+      }),
+      new fabric.Text(label, {
+        left: x + cellW / 2,
+        top: headerH / 2,
+        originX: 'center',
+        originY: 'center',
+        fontSize: label.length > 6 ? 17 : 21,
+        fontFamily: 'Vazirmatn',
+        fontWeight: 'bold',
+        fill: '#FFFFFF',
+        selectable: false,
+        evented: false,
+        name: `pv-head-t-${i}`,
+      }),
+    );
+    // سطرها
+    for (let r = 0; r < rows; r++) {
+      const y = headerH + r * cellH;
+      parts.push(
+        new fabric.Rect({
+          left: x,
+          top: y,
+          width: cellW,
+          height: cellH,
+          fill: r === 0 && opts.example ? '#FFF9EE' : '#FFFFFF',
+          stroke: '#14121A',
+          strokeWidth: 2,
+          selectable: false,
+          evented: false,
+          name: `pv-cell-${r}-${i}`,
+        }),
+      );
+      if (r === 0 && opts.example?.[i]) {
+        parts.push(
+          new fabric.Text(opts.example[i], {
+            left: x + cellW / 2,
+            top: y + cellH / 2,
+            originX: 'center',
+            originY: 'center',
+            fontSize: 40,
+            fontFamily: 'Vazirmatn',
+            fontWeight: 'bold',
+            fill: c2,
+            selectable: false,
+            evented: false,
+            name: `pv-example-${i}`,
+          }),
+        );
+      }
+    }
+  });
+
+  return new fabric.Group(parts, {
+    left: opts.left ?? 120,
+    top: opts.top ?? 240,
+    name: opts.name ?? 'place-value-table',
+    borderColor: '#9B6FD8',
+    cornerColor: '#7C4EC2',
+    cornerStyle: 'circle',
+    transparentCorners: false,
+  });
+}

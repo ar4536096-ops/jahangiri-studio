@@ -1,11 +1,11 @@
 /**
  * ذخیره‌سازی پایدار پروژه‌ها (localStorage — پایدارتر از حافظهٔ موقت مرورگر)
- * + امکان انتقال پروژه به‌صورت فایل `.maryam.json`
+ * + امکان انتقال پروژه به‌صورت فایل `.jahangiri.json`
  */
 import type { Project, ProjectMeta, ProjectCategory } from '../types';
 
-const STORE_KEY = 'maryam.studio.projects.v1';
-const LAST_KEY = 'maryam.studio.lastProject';
+const STORE_KEY = 'jahangiri.studio.projects.v1';
+const LAST_KEY = 'jahangiri.studio.lastProject';
 
 interface Store {
   list: Project[];
@@ -153,7 +153,7 @@ export function downloadProjectFile(project: Project): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${project.name.replace(/[^\w؀-ۿ\- ]+/g, '_') || 'project'}.maryam.json`;
+  a.download = `${project.name.replace(/[^\w؀-ۿ\- ]+/g, '_') || 'project'}.jahangiri.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();

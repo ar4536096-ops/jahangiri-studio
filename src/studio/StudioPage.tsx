@@ -1,5 +1,5 @@
 /**
- * MARYAM STUDIO — محیط اصلی طراحی
+ * JAHANGIRI STUDIO — محیط اصلی طراحی
  * مدیریت پروژه، ذخیرهٔ خودکار، ابزارها، پنل‌ها و خروجی‌ها
  */
 import {
@@ -431,11 +431,11 @@ export default function StudioPage({ onLogout }: Props) {
         <header className="h-16 shrink-0 bg-white border-b border-lilac-100 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 z-30 shadow-[0_1px_0_rgba(20,18,26,.04)]">
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-lilac-500 to-lilac-700 text-white flex items-center justify-center font-black font-display shadow-soft">
-              M
+              J
             </div>
             <div className="hidden sm:block leading-none">
-              <div className="font-black text-sm font-display tracking-wide">MARYAM STUDIO</div>
-              <div className="text-[10px] text-ink/45 mt-0.5">استودیو طراحی مریم</div>
+              <div className="font-black text-sm font-display tracking-wide">JAHANGIRI STUDIO</div>
+              <div className="text-[10px] text-ink/45 mt-0.5">استودیو جهانگیری</div>
             </div>
           </div>
 
@@ -500,7 +500,7 @@ export default function StudioPage({ onLogout }: Props) {
             <span className="hidden lg:inline">خروجی</span>
           </button>
           <button
-            className="btn btn-ghost !px-2.5"
+            className="btn btn-ghost !px-2.5 hidden sm:inline-flex"
             title="چاپ مستقیم"
             onClick={() => setShowExport(true)}
           >
@@ -539,6 +539,7 @@ export default function StudioPage({ onLogout }: Props) {
               onHistoryChange={handleHistoryChange}
               onDirty={handleDirty}
               onToolDone={handleToolDone}
+              onPasteImage={(url) => addImageObject(url, 'تصویر چسبانده‌شده')}
             />
 
             {/* کنترل زوم */}
@@ -575,6 +576,17 @@ export default function StudioPage({ onLogout }: Props) {
 
         {/* ── پنل موبایل ── */}
         <div className="lg:hidden">
+          {(openPanel || selection.length > 0) && (
+            <div
+              className="fixed inset-0 top-16 bottom-16 bg-ink/25 backdrop-blur-[1px] z-30 animate-fade-in"
+              onClick={() => {
+                setOpenPanel(null);
+                canvas?.discardActiveObject();
+                canvas?.requestRenderAll();
+                setSelection([]);
+              }}
+            />
+          )}
           {openPanel && (
             <div className="fixed inset-x-0 bottom-16 max-h-[52vh] bg-white border-t border-lilac-100 shadow-pop rounded-t-3xl z-40 overflow-y-auto scroll-thin p-4 space-y-4 animate-slide-up">
               <div className="flex items-center justify-between sticky -top-4 -mt-4 pt-4 pb-1 bg-white/95 backdrop-blur z-10">
@@ -594,7 +606,10 @@ export default function StudioPage({ onLogout }: Props) {
         </div>
 
         {/* ── ریل موبایل ── */}
-        <div className="lg:hidden h-16 shrink-0 bg-white border-t border-lilac-100 z-50 overflow-x-auto scroll-thin">
+        <div
+          className="lg:hidden min-h-16 shrink-0 bg-white/95 backdrop-blur border-t border-lilac-100 z-50 overflow-x-auto scroll-thin"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
           <div className="flex items-center gap-1 px-2 h-full min-w-max">
             <ToolRail mobile />
           </div>
@@ -663,7 +678,7 @@ export function panelTitle(id: PanelId): string {
 function StartHints() {
   const { setOpenPanel } = useStudio();
   const hints: Array<[string, string, PanelId]> = [
-    ['۲۰ قالب آماده', 'کاربرگ، پوستر، قاب و دعوت‌نامه — همه قابل ویرایش', 'templates'],
+    ['۲۲ قالب آماده', 'کاربرگ، پوستر، قاب و دعوت‌نامه — همه قابل ویرایش', 'templates'],
     ['شکل‌ها و متن', 'مربع، دایره، قلب، ستاره، فلش و متن فارسی', 'shapes'],
     ['ابزار هوشمند', 'پالت رنگ، چیدمان، پس‌زمینه و تولید خودکار قاب', 'smart'],
     ['خروجی چاپی', 'PDF با اندازهٔ واقعی، PNG باکیفیت و چاپ مستقیم', null],

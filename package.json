@@ -1,8 +1,8 @@
 {
-  "name": "maryam-studio",
+  "name": "jahangiri-studio",
   "private": true,
   "version": "1.0.0",
-  "description": "MARYAM STUDIO — استودیو طراحی مریم | ویرایشگر آنلاین گرافیک و برگه‌های آموزشی",
+  "description": "JAHANGIRI STUDIO — استودیو جهانگیری | ویرایشگر آنلاین گرافیک و برگه‌های آموزشی",
   "type": "module",
   "scripts": {
     "dev": "vite",

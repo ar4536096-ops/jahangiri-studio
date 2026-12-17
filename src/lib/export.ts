@@ -109,7 +109,7 @@ export async function printCanvas(canvas: fabric.Canvas, pageWidthPx: number, pa
   const landscape = pageWidthPx > pageHeightPx;
   doc.open();
   doc.write(`<!doctype html><html dir="rtl"><head><meta charset="utf-8">
-<title>چاپ MARYAM STUDIO</title>
+<title>چاپ JAHANGIRI STUDIO</title>
 <style>
   @page { size: ${pxToMm(pageWidthPx)}mm ${pxToMm(pageHeightPx)}mm; margin: 0; }
   html,body{margin:0;padding:0;background:#fff;}

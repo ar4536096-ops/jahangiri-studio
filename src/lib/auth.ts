@@ -1,5 +1,5 @@
 /**
- * لایهٔ احراز هویت MARYAM STUDIO
+ * لایهٔ احراز هویت JAHANGIRI STUDIO
  *
  * ⚠️ نکتهٔ امنیتی صادقانه:
  * رمز عبور به‌صورت هش‌شده (SHA-256 + نمک) در کد وجود دارد؛ متن سادهٔ رمز
@@ -13,8 +13,8 @@ const SALT = 'ms-auth-salt-v1';
 /** sha256('ms-auth-salt-v1:2738') — فقط هش منتشر می‌شود، نه رمز */
 const EXPECTED_HASH = 'd45d77427b4c1c395a4cfede9e63d4e81b0b63fd73db3ea8b9341a570d8784cc';
 
-const SESSION_KEY = 'maryam.auth.session';
-const FAILS_KEY = 'maryam.auth.fails';
+const SESSION_KEY = 'jahangiri.auth.session';
+const FAILS_KEY = 'jahangiri.auth.fails';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // ۱۲ ساعت
 const MAX_FAILS = 5;
 const LOCK_WINDOW_MS = 10 * 60 * 1000; // پنجرهٔ ۱۰ دقیقه‌ای

@@ -6,7 +6,7 @@ interface Props {
   onLogin: () => void;
 }
 
-/** صفحهٔ ورود اختصاصی MARYAM STUDIO */
+/** صفحهٔ ورود اختصاصی JAHANGIRI STUDIO */
 export default function LoginPage({ onLogin }: Props) {
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
@@ -49,7 +49,7 @@ export default function LoginPage({ onLogin }: Props) {
   const features = useMemo(
     () => [
       'ویرایشگر حرفه‌ای متن، شکل و ترسیم آزاد',
-      '۲۰ قالب آموزشی و گرافیکی قابل ویرایش',
+      '۲۲ قالب آموزشی و گرافیکی قابل ویرایش',
       'خروجی PDF و PNG با کیفیت چاپ',
       'ذخیرهٔ خودکار و مدیریت پروژه‌ها',
     ],
@@ -66,11 +66,11 @@ export default function LoginPage({ onLogin }: Props) {
         <div className="relative">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-white/95 text-lilac-700 flex items-center justify-center font-black text-xl shadow-pop font-display">
-              M
+              J
             </div>
             <div>
-              <h1 className="text-2xl font-black tracking-tight font-display">MARYAM STUDIO</h1>
-              <p className="text-white/80 text-sm">استودیو طراحی مریم</p>
+              <h1 className="text-2xl font-black tracking-tight font-display">JAHANGIRI STUDIO</h1>
+              <p className="text-white/80 text-sm">استودیو جهانگیری</p>
             </div>
           </div>
 
@@ -150,7 +150,7 @@ export default function LoginPage({ onLogin }: Props) {
                   `مسدود تا ${lockSec} ثانیه`
                 ) : (
                   <>
-                    <LogIn className="w-4 h-4" /> ورود به MARYAM STUDIO
+                    <LogIn className="w-4 h-4" /> ورود به JAHANGIRI STUDIO
                   </>
                 )}
               </button>
@@ -165,7 +165,7 @@ export default function LoginPage({ onLogin }: Props) {
           </div>
 
           <p className="mt-6 text-center text-xs text-white/40 select-none">
-            MARYAM STUDIO © ۱۴۰۵ — تمام حقوق محفوظ است
+            JAHANGIRI STUDIO © ۱۴۰۵ — تمام حقوق محفوظ است
           </p>
         </div>
       </div>

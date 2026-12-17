@@ -4,7 +4,7 @@ import LoginPage from './auth/LoginPage';
 import StudioPage from './studio/StudioPage';
 
 /**
- * MARYAM STUDIO — استودیو طراحی مریم
+ * JAHANGIRI STUDIO — استودیو جهانگیری
  * دروازهٔ ورود → محیط طراحی
  */
 export default function App() {

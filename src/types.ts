@@ -1,4 +1,4 @@
-/** انواع دادهٔ مشترک MARYAM STUDIO */
+/** انواع دادهٔ مشترک JAHANGIRI STUDIO */
 
 export type PageSizeId = 'A4-p' | 'A4-l' | 'A3-p' | 'A3-l' | 'A5-p' | 'A5-l' | 'custom';
 

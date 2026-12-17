@@ -150,7 +150,7 @@ export default function TextPanel() {
               <span className="text-sm font-semibold" style={{ fontFamily: f.css }}>
                 {f.label}
               </span>
-              <span className="text-xs text-ink/40">مریم ۱۲۳</span>
+              <span className="text-xs text-ink/40">جهانگیری ۱۲۳</span>
             </button>
           ))}
         </div>

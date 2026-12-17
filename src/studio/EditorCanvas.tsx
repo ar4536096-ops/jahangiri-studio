@@ -12,6 +12,8 @@ export interface EditorHooks {
   onHistoryChange: (state: { canUndo: boolean; canRedo: boolean }) => void;
   onDirty: () => void;
   onToolDone: () => void;
+  /** چسباندن تصویر از کلیپ‌بورد (Ctrl+V) */
+  onPasteImage?: (dataUrl: string) => void;
 }
 
 interface Props extends EditorHooks {
@@ -289,6 +291,27 @@ export default function EditorCanvas({ page, tool, zoom, onZoomChange, penColor,
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  /* ── چسباندن تصویر از کلیپ‌بورد ─────────────────── */
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (!file) continue;
+          e.preventDefault();
+          const reader = new FileReader();
+          reader.onload = () => hooksRef.current.onPasteImage?.(String(reader.result));
+          reader.readAsDataURL(file);
+          return;
+        }
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
   }, []);
 
   /* ── زوم با اسکرول ماوس (Ctrl) ────────────────────── */
