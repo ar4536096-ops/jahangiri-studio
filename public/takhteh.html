@@ -118,7 +118,7 @@ btn('top','پاک‌کردن صفحه',()=>{if(O.length){save();O=[];sel=[];draw
 Object.keys(M).forEach(k=>btn('top',k,()=>panel(cur==k?null:k)));
 btn('top','💾 ذخیره عکس',()=>{draw(1);const a=document.createElement('a');a.href=cv.toDataURL();a.download='jahangiri-takhteh.png';a.click();draw()});
 btn('top','نمایش نام',()=>{const n=$('name');n.hidden=!n.hidden});
-for(const[l,u]of[['تلگرام','https://t.me/teachergharehkhani2'],['ایتا','https://eitaa.com/avalgharehkhani'],['اینستاگرام','https://www.instagram.com/teacher.gharehkhani/']]){const a=document.createElement('a');a.href=u;a.target='_blank';a.textContent=l;$('top').append(a)}
+
 $('file').onchange=e=>{const f=e.target.files[0];if(f){const r=new FileReader;r.onload=()=>bg=img(r.result);r.readAsDataURL(f)}};
 Object.keys(M).reverse().forEach(k=>{const b=[...$('top').children].find(x=>x.textContent==k);$('top').prepend(b)});
 const bars=v=>{$('top').style.display=$('sub').style.display=v?'':'none';$('show').hidden=v;size()};
