@@ -9,9 +9,9 @@
  * (به README بخش «امنیت» مراجعه کنید) و endpoint احراز هویت خود را وصل کنید.
  */
 
-const SALT = 'ms-2738-v1';
-/** sha256('ms-2738-v1:2738') — فقط هش منتشر می‌شود، نه رمز */
-const EXPECTED_HASH = '9e753f553f746d62cfe9bf2993fa24fea74d341f4091da33447d2afa3229a147';
+const SALT = 'ms-auth-salt-v1';
+/** sha256('ms-auth-salt-v1:2738') — فقط هش منتشر می‌شود، نه رمز */
+const EXPECTED_HASH = 'd45d77427b4c1c395a4cfede9e63d4e81b0b63fd73db3ea8b9341a570d8784cc';
 
 const SESSION_KEY = 'maryam.auth.session';
 const FAILS_KEY = 'maryam.auth.fails';
