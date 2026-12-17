@@ -18,6 +18,7 @@ import {
   FilePlus2,
   FolderOpen,
   LogOut,
+  Menu as MenuIcon,
   Printer,
   Redo2,
   Save,
@@ -95,11 +96,13 @@ export function useStudio(): StudioContext {
 
 interface Props {
   onLogout: () => void;
+  /** بازگشت به منوی اصلی (نسخه کامپیوتر / گوشی) */
+  onMenu?: () => void;
 }
 
 const AUTOSAVE_MS = 900;
 
-export default function StudioPage({ onLogout }: Props) {
+export default function StudioPage({ onLogout, onMenu }: Props) {
   const [canvas, setCanvas] = useState<fabric.Canvas | null>(null);
   const [history, setHistory] = useState<History | null>(null);
   const [selection, setSelection] = useState<fabric.Object[]>([]);
@@ -525,6 +528,12 @@ export default function StudioPage({ onLogout }: Props) {
           >
             <Printer className="w-4 h-4" />
           </button>
+          {onMenu && (
+            <button className="btn btn-soft !px-2.5" title="منو" onClick={onMenu}>
+              <MenuIcon className="w-4 h-4" />
+              <span className="hidden lg:inline">منو</span>
+            </button>
+          )}
           <button className="btn btn-danger !px-2.5" title="خروج از حساب" onClick={onLogout}>
             <LogOut className="w-4 h-4" />
           </button>
