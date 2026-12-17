@@ -8,6 +8,7 @@ import {
   LayoutTemplate,
   MousePointer2,
   PenLine,
+  Presentation,
   Shapes,
   Sparkles,
   Type,
@@ -129,6 +130,13 @@ export default function ToolRail({ mobile }: Props) {
       active: openPanel === 'layers',
       onClick: () => togglePanel('layers'),
     },
+    {
+      key: 'board',
+      label: 'تخته',
+      icon: Presentation,
+      active: false,
+      onClick: () => window.open('takhteh.html', '_blank', 'noopener'),
+    },
   ];
 
   const buttons = items.map(({ key, label, icon: Icon, active, onClick }) => (
@@ -148,7 +156,7 @@ export default function ToolRail({ mobile }: Props) {
   if (mobile) return <>{buttons}</>;
 
   return (
-    <nav className="hidden lg:flex flex-col items-center gap-1.5 py-3 px-2 w-[72px] shrink-0 bg-lilac-50/60 border-e border-lilac-100 z-20">
+    <nav className="hidden lg:flex flex-col items-center gap-1.5 py-3 px-2 w-[72px] shrink-0 bg-lilac-50/60 border-e border-lilac-100 z-20 overflow-y-auto scroll-thin">
       {buttons}
     </nav>
   );

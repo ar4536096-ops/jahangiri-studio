@@ -10,6 +10,8 @@ import {
   Wand2,
 } from 'lucide-react';
 import { fabric } from 'fabric';
+import { useStudio } from '../StudioPage';
+import { Section } from '../ui';
 import {
   BG_STYLES,
   FRAME_STYLES,
@@ -24,7 +26,6 @@ import {
   type BgStyle,
   type LayoutKind,
 } from '../../lib/smart';
-import { useStudio } from '../StudioPage';
 
 export default function SmartPanel() {
   const {
@@ -173,18 +174,9 @@ export default function SmartPanel() {
   const hasImage = selection.some((o) => (o.type ?? '').toLowerCase() === 'image');
 
   return (
-    <div className="space-y-5 animate-fade-in">
-      <div className="flex items-center gap-2">
-        <Sparkles className="w-4 h-4 text-lilac-600" />
-        <p className="section-title !mb-0">ابزارهای هوشمند</p>
-      </div>
-
-      {/* پالت رنگ */}
-      <div>
-        <p className="flex items-center gap-1.5 section-title">
-          <Palette className="w-3.5 h-3.5" /> پیشنهاد ترکیب رنگ
-        </p>
-        <div className="space-y-2 max-h-44 overflow-y-auto scroll-thin pe-1">
+    <div className="space-y-3 animate-fade-in">
+      <Section title="پیشنهاد ترکیب رنگ" icon={<Palette className="w-3.5 h-3.5 text-lilac-600" />}>
+        <div className="space-y-2 max-h-48 overflow-y-auto scroll-thin pe-1">
           {palettes.map((p) => (
             <div key={p.id} className="rounded-xl bg-lilac-50 p-2.5">
               <p className="text-[10px] font-black text-ink/55 mb-1.5">{p.name}</p>
@@ -195,7 +187,7 @@ export default function SmartPanel() {
                     onClick={() => applyColorToSelection(c)}
                     className="flex-1 h-7 rounded-md border border-white shadow-sm hover:scale-105 transition"
                     style={{ background: c }}
-                    title={`اعمال ${c}`}
+                    title={`اعمال ${c} روی عنصر انتخابی`}
                   />
                 ))}
                 <button
@@ -212,27 +204,23 @@ export default function SmartPanel() {
           ))}
         </div>
         <p className="text-[10px] text-ink/40 mt-1.5">روی هر رنگ کلیک کنید → روی عنصر انتخابی اعمال می‌شود.</p>
-      </div>
+      </Section>
 
-      {/* چیدمان */}
-      <div>
-        <p className="flex items-center gap-1.5 section-title">
-          <LayoutGrid className="w-3.5 h-3.5" /> پیشنهاد چیدمان
-        </p>
+      <Section title="پیشنهاد چیدمان" icon={<LayoutGrid className="w-3.5 h-3.5 text-lilac-600" />}>
         <div className="grid grid-cols-2 gap-2">
           {(Object.keys(LAYOUT_LABELS) as LayoutKind[]).map((k) => (
-            <button key={k} className="card p-2.5 text-[11px] font-bold hover:border-lilac-300 hover:shadow-pop transition" onClick={() => doLayout(k)}>
+            <button
+              key={k}
+              className="card p-2.5 text-[11px] font-bold hover:border-lilac-300 hover:shadow-pop transition"
+              onClick={() => doLayout(k)}
+            >
               {LAYOUT_LABELS[k]}
             </button>
           ))}
         </div>
-      </div>
+      </Section>
 
-      {/* پس‌زمینه تزئینی */}
-      <div>
-        <p className="flex items-center gap-1.5 section-title">
-          <Wand2 className="w-3.5 h-3.5" /> ساخت پس‌زمینهٔ تزئینی
-        </p>
+      <Section title="ساخت پس‌زمینهٔ تزئینی" icon={<Wand2 className="w-3.5 h-3.5 text-lilac-600" />}>
         <div className="flex flex-wrap gap-1.5">
           {BG_STYLES.map((s) => (
             <button
@@ -245,13 +233,13 @@ export default function SmartPanel() {
             </button>
           ))}
         </div>
-      </div>
+      </Section>
 
-      {/* طرح از متن */}
-      <div>
-        <p className="flex items-center gap-1.5 section-title">
-          <MessageSquareQuote className="w-3.5 h-3.5" /> تبدیل توضیح متنی به طرح
-        </p>
+      <Section
+        title="تبدیل توضیح متنی به طرح"
+        icon={<MessageSquareQuote className="w-3.5 h-3.5 text-lilac-600" />}
+        defaultOpen={false}
+      >
         <textarea
           className="input min-h-[92px] text-xs leading-6 resize-y"
           placeholder={'تیتر: هفتهٔ کتاب\nمتن: کتابخانهٔ مدرسه باز است…\nلیست:\n- مطالعه روزانه\n- معرفی کتاب برتر'}
@@ -261,13 +249,9 @@ export default function SmartPanel() {
         <button className="btn btn-primary w-full mt-2 !py-2 text-xs" onClick={doDraft}>
           ساخت طرح اولیه
         </button>
-      </div>
+      </Section>
 
-      {/* پیشنهاد قالب */}
-      <div>
-        <p className="flex items-center gap-1.5 section-title">
-          <Frame className="w-3.5 h-3.5" /> پیشنهاد قالب با موضوع
-        </p>
+      <Section title="پیشنهاد قالب با موضوع" icon={<Frame className="w-3.5 h-3.5 text-lilac-600" />} defaultOpen={false}>
         <div className="flex gap-2">
           <input
             className="input !py-2 text-xs"
@@ -280,11 +264,9 @@ export default function SmartPanel() {
             پیشنهاد
           </button>
         </div>
-      </div>
+      </Section>
 
-      {/* قاب خودکار */}
-      <div>
-        <p className="flex items-center gap-1.5 section-title">✨ تولید قاب با ترکیب رنگ خودکار</p>
+      <Section title="تولید قاب با ترکیب رنگ خودکار" icon={<Sparkles className="w-3.5 h-3.5 text-lilac-600" />} defaultOpen={false}>
         <div className="flex flex-wrap gap-1.5">
           {FRAME_STYLES.map((s) => (
             <button
@@ -296,13 +278,9 @@ export default function SmartPanel() {
             </button>
           ))}
         </div>
-      </div>
+      </Section>
 
-      {/* حذف پس‌زمینه تصویر */}
-      <div className="rounded-2xl border border-dashed border-lilac-300 p-3.5 bg-lilac-50/60">
-        <p className="text-xs font-black flex items-center gap-1.5 mb-1">
-          <Trash2 className="w-3.5 h-3.5 text-lilac-600" /> حذف پس‌زمینهٔ تصویر
-        </p>
+      <Section title="حذف پس‌زمینهٔ تصویر" icon={<Trash2 className="w-3.5 h-3.5 text-lilac-600" />} defaultOpen={hasImage}>
         <p className="text-[10px] text-ink/50 leading-5 mb-2">
           {hasImage
             ? 'تصویر انتخاب شده؛ پس‌زمینهٔ یکدست آن به‌صورت خودکار شفاف می‌شود.'
@@ -311,7 +289,7 @@ export default function SmartPanel() {
         <button className="btn btn-soft w-full !py-2 text-xs" onClick={doRemoveBg} disabled={!hasImage}>
           حذف پس‌زمینهٔ تصویر انتخابی
         </button>
-      </div>
+      </Section>
 
       <button className="btn btn-ghost w-full text-xs" onClick={() => setTool('select')}>
         بازگشت به ابزار انتخاب

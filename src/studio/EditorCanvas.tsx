@@ -14,6 +14,8 @@ export interface EditorHooks {
   onToolDone: () => void;
   /** چسباندن تصویر از کلیپ‌بورد (Ctrl+V) */
   onPasteImage?: (dataUrl: string) => void;
+  /** کلید Escape: برگشت به انتخاب و بستن پنل */
+  onEscape?: () => void;
 }
 
 interface Props extends EditorHooks {
@@ -241,6 +243,12 @@ export default function EditorCanvas({ page, tool, zoom, onZoomChange, penColor,
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
       const active = canvas.getActiveObject();
       if (active && (active as fabric.IText).isEditing) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        hooksRef.current.onEscape?.();
+        return;
+      }
 
       const ctrl = e.ctrlKey || e.metaKey;
       if (ctrl && e.key.toLowerCase() === 'z' && !e.shiftKey) {

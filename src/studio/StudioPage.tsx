@@ -49,6 +49,7 @@ import SmartPanel from './panels/SmartPanel';
 import LayersPanel from './panels/LayersPanel';
 import ProjectsDialog from './panels/ProjectsDialog';
 import ExportDialog from './panels/ExportDialog';
+import { PanelHeader } from './ui';
 
 /* ───────────────── Context مشترک پنل‌ها ───────────────── */
 
@@ -139,9 +140,27 @@ export default function StudioPage({ onLogout }: Props) {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3200);
+    const t = setTimeout(() => setToast(null), 4200);
     return () => clearTimeout(t);
   }, [toast]);
+
+  /* راهنمای خوش‌آمد (یک بار در هر نشست) */
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('jahangiri.welcomed')) return;
+    } catch {
+      /* ignore */
+    }
+    const t = setTimeout(() => {
+      notify('خوش آمدید 👋 از ریل کناری شروع کنید: قالب‌ها، شکل‌ها، ساعت و جدول و ابزار هوشمند');
+      try {
+        sessionStorage.setItem('jahangiri.welcomed', '1');
+      } catch {
+        /* ignore */
+      }
+    }, 1400);
+    return () => clearTimeout(t);
+  }, [notify]);
 
   /* ── ذخیره‌سازی ─────────────────────────────────── */
   const saveNow = useCallback(() => {
@@ -520,7 +539,12 @@ export default function StudioPage({ onLogout }: Props) {
           <aside className="hidden lg:flex flex-col w-[330px] shrink-0 bg-white border-e border-lilac-100 min-h-0">
             <div className="flex-1 overflow-y-auto scroll-thin p-4 space-y-4">
               {selection.length > 0 && <PropertiesPanel />}
-              {openPanel && <PanelBody />}
+              {openPanel && (
+                <div key={openPanel} className="space-y-4 animate-fade-in">
+                  <PanelHeader title={`پنل ${panelTitle(openPanel)}`} onClose={() => setOpenPanel(null)} />
+                  <PanelBody />
+                </div>
+              )}
               {!selection.length && !openPanel && <StartHints />}
             </div>
           </aside>
@@ -540,6 +564,13 @@ export default function StudioPage({ onLogout }: Props) {
               onDirty={handleDirty}
               onToolDone={handleToolDone}
               onPasteImage={(url) => addImageObject(url, 'تصویر چسبانده‌شده')}
+              onEscape={() => {
+                setTool('select');
+                setOpenPanel(null);
+                canvasRef.current?.discardActiveObject();
+                canvasRef.current?.requestRenderAll();
+                setSelection([]);
+              }}
             />
 
             {/* کنترل زوم */}
@@ -574,7 +605,7 @@ export default function StudioPage({ onLogout }: Props) {
           </main>
         </div>
 
-        {/* ── پنل موبایل ── */}
+        {/* ── پنل موبایل (ویژگی‌ها + پنل با هم، یک شیت مرتب) ── */}
         <div className="lg:hidden">
           {(openPanel || selection.length > 0) && (
             <div
@@ -587,20 +618,33 @@ export default function StudioPage({ onLogout }: Props) {
               }}
             />
           )}
-          {openPanel && (
-            <div className="fixed inset-x-0 bottom-16 max-h-[52vh] bg-white border-t border-lilac-100 shadow-pop rounded-t-3xl z-40 overflow-y-auto scroll-thin p-4 space-y-4 animate-slide-up">
-              <div className="flex items-center justify-between sticky -top-4 -mt-4 pt-4 pb-1 bg-white/95 backdrop-blur z-10">
-                <span className="section-title !mb-0">پنل {panelTitle(openPanel)}</span>
-                <button className="btn btn-ghost !px-2 !py-1 text-xs" onClick={() => setOpenPanel(null)}>
-                  بستن ✕
+          {(openPanel || selection.length > 0) && (
+            <div className="fixed inset-x-0 bottom-16 max-h-[56vh] bg-white border-t border-lilac-100 shadow-pop rounded-t-3xl z-40 flex flex-col animate-slide-up">
+              <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2 shrink-0 border-b border-lilac-50">
+                <span className="section-title !mb-0">
+                  {openPanel ? `پنل ${panelTitle(openPanel)}` : 'ویژگی‌های عنصر انتخابی'}
+                </span>
+                <button
+                  className="btn btn-ghost !p-1.5"
+                  onClick={() => {
+                    setOpenPanel(null);
+                    canvas?.discardActiveObject();
+                    canvas?.requestRenderAll();
+                    setSelection([]);
+                  }}
+                  aria-label="بستن"
+                >
+                  ✕
                 </button>
               </div>
-              <PanelBody />
-            </div>
-          )}
-          {selection.length > 0 && !openPanel && (
-            <div className="fixed inset-x-0 bottom-16 max-h-[52vh] bg-white border-t border-lilac-100 shadow-pop rounded-t-3xl z-40 overflow-y-auto scroll-thin p-4 animate-slide-up">
-              <PropertiesPanel />
+              <div className="flex-1 overflow-y-auto scroll-thin p-4 space-y-4">
+                {selection.length > 0 && <PropertiesPanel />}
+                {openPanel && (
+                  <div key={openPanel} className="animate-fade-in">
+                    <PanelBody />
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>

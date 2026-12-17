@@ -1,8 +1,9 @@
-/** پنل شکل‌ها — مربع، دایره، فلش، قلب، ستاره، گل، برگ و قاب‌ها */
+/** پنل شکل‌ها — مربع، دایره، فلش، قلب، ستاره، گل، برگ، قاب، ساعت و جدول ارقام */
 import { useState } from 'react';
 import { fabric } from 'fabric';
-import { Clock, Table2 } from 'lucide-react';
+import { Clock, Frame, Shapes, Sparkles, Table2 } from 'lucide-react';
 import { useStudio } from '../StudioPage';
+import { Section } from '../ui';
 import {
   makeArrow,
   makeCircle,
@@ -77,19 +78,33 @@ export default function ShapesPanel() {
     });
   }
 
-  return (
-    <div className="space-y-4 animate-fade-in">
-      <p className="section-title">شکل‌های پایه</p>
-      <div className="grid grid-cols-3 gap-2">
-        {items.map(([label, factory]) => (
-          <button key={label} className={btn} onClick={() => place(factory())}>
-            {label}
-          </button>
-        ))}
-      </div>
+  const addTable = (columns: string[], rows: number, example?: string[]) => {
+    if (!canvas) return;
+    const g = makePlaceValueTable({
+      columns,
+      rows,
+      example,
+      left: canvas.getWidth() / 2,
+      top: canvas.getHeight() / 2,
+      name: 'place-value-table',
+    });
+    g.set({ originX: 'center', originY: 'center' });
+    place(g);
+  };
 
-      <div>
-        <p className="section-title">قاب‌های تزئینی</p>
+  return (
+    <div className="space-y-3 animate-fade-in">
+      <Section title="شکل‌های پایه" icon={<Shapes className="w-3.5 h-3.5 text-lilac-600" />}>
+        <div className="grid grid-cols-3 gap-2">
+          {items.map(([label, factory]) => (
+            <button key={label} className={btn} onClick={() => place(factory())}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="قاب‌های تزئینی" icon={<Frame className="w-3.5 h-3.5 text-lilac-600" />}>
         <div className="grid grid-cols-2 gap-2">
           {(
             [
@@ -104,22 +119,18 @@ export default function ShapesPanel() {
               className={btn}
               onClick={() => {
                 if (!canvas) return;
-                place(makeFrame(page.width, page.height, style, { inset: 30 }).set({
-                  left: 0,
-                  top: 0,
-                  originX: 'left',
-                  originY: 'top',
-                }) as fabric.Object);
+                const f = makeFrame(page.width, page.height, style, { inset: 30 });
+                f.set({ left: 0, top: 0, originX: 'left', originY: 'top' });
+                place(f);
               }}
             >
               {label}
             </button>
           ))}
         </div>
-      </div>
+      </Section>
 
-      <div>
-        <p className="section-title">تولید خودکار قاب</p>
+      <Section title="تولید خودکار قاب" icon={<Sparkles className="w-3.5 h-3.5 text-lilac-600" />} defaultOpen={false}>
         <div className="grid grid-cols-2 gap-2">
           {FRAME_STYLES.map((s) => (
             <button
@@ -136,24 +147,18 @@ export default function ShapesPanel() {
             </button>
           ))}
         </div>
-      </div>
+      </Section>
 
-      <div>
-        <p className="flex items-center gap-1.5 section-title">
-          <Clock className="w-3.5 h-3.5" /> ساعت آموزشی
-        </p>
+      <Section title="ساعت آموزشی" icon={<Clock className="w-3.5 h-3.5 text-lilac-600" />}>
         <div className="grid grid-cols-2 gap-2">
-          <button
-            className={btn}
-            onClick={() => place(makeClock({ size: 210, hour: 3, minute: 0 }))}
-          >
+          <button className={btn} onClick={() => place(makeClock({ size: 210, hour: 3, minute: 0 }))}>
             ⏰ ساعت (۳:۰۰)
           </button>
           <button className={btn} onClick={() => place(makeClock({ size: 210, hour: 7, minute: 35 }))}>
             ⏰ ساعت (۷:۳۵)
           </button>
         </div>
-        <div className="mt-2 card p-3 space-y-2.5">
+        <div className="mt-2 rounded-xl bg-lilac-50 p-3 space-y-2.5">
           <p className="text-[10px] font-black text-ink/55">ساخت ساعت با زمان دلخواه</p>
           <div className="flex items-center gap-2">
             <label className="flex-1">
@@ -186,51 +191,21 @@ export default function ShapesPanel() {
             </button>
           </div>
           <p className="text-[10px] text-ink/40 leading-5">
-            عقربه‌ها دقیقاً روی همان زمان تنظیم می‌شوند؛ برای تغییر دستی عقربه‌ها، ساعت را انتخاب و «جداسازی» بزنید.
+            عقربه‌ها دقیقاً روی زمان دلخواه تنظیم می‌شوند؛ برای تغییر دستی، ساعت را انتخاب و «جداسازی» بزنید.
           </p>
         </div>
-      </div>
+      </Section>
 
-      <div>
-        <p className="flex items-center gap-1.5 section-title">
-          <Table2 className="w-3.5 h-3.5" /> جدول دهگان، صدگان و هزارگان
-        </p>
+      <Section title="جدول دهگان، صدگان و هزارگان" icon={<Table2 className="w-3.5 h-3.5 text-lilac-600" />}>
         <div className="grid grid-cols-1 gap-2">
           {PLACE_SETS.map((s) => (
-            <button
-              key={s.id}
-              className={btn}
-              onClick={() => {
-                if (!canvas) return;
-                const g = makePlaceValueTable({
-                  columns: s.columns,
-                  rows: 2,
-                  left: canvas.getWidth() / 2,
-                  top: canvas.getHeight() / 2,
-                  name: 'place-value-table',
-                });
-                g.set({ originX: 'center', originY: 'center' });
-                place(g);
-              }}
-            >
+            <button key={s.id} className={btn} onClick={() => addTable(s.columns, 2)}>
               {s.label}
             </button>
           ))}
           <button
             className={`${btn} hover:!border-lilac-400`}
-            onClick={() => {
-              if (!canvas) return;
-              const g = makePlaceValueTable({
-                columns: ['هزارگان', 'صدگان', 'دهگان', 'یکان'],
-                rows: 3,
-                example: ['۳', '۴', '۵', '۷'],
-                left: canvas.getWidth() / 2,
-                top: canvas.getHeight() / 2,
-                name: 'place-value-table',
-              });
-              g.set({ originX: 'center', originY: 'center' });
-              place(g);
-            }}
+            onClick={() => addTable(['هزارگان', 'صدگان', 'دهگان', 'یکان'], 3, ['۳', '۴', '۵', '۷'])}
           >
             جدول نمونهٔ پرشده (۳۴۵۷)
           </button>
@@ -238,10 +213,10 @@ export default function ShapesPanel() {
         <p className="text-[10px] text-ink/40 leading-5 mt-2">
           ستون یکان همیشه در سمت راست است؛ برای نوشتن داخل خانه‌ها، جدول را «جداسازی» کنید.
         </p>
-      </div>
+      </Section>
 
-      <p className="text-xs text-ink/45 leading-6 bg-lilac-50 rounded-xl p-3">
-        پس از افزودن شیء، با دستگیره‌های گوشه اندازه و با دایرهٔ بالای آن چرخش را تنظیم کنید.
+      <p className="text-[11px] text-ink/45 leading-6 bg-lilac-50 rounded-xl p-3">
+        💡 با دستگیره‌های گوشه اندازه و با دایرهٔ بالای شیء چرخش را تنظیم کنید.
       </p>
     </div>
   );

@@ -164,7 +164,16 @@ export default function LoginPage({ onLogin }: Props) {
             </div>
           </div>
 
-          <p className="mt-6 text-center text-xs text-white/40 select-none">
+          <a
+            href="takhteh.html"
+            target="_blank"
+            rel="noopener"
+            className="mt-4 mx-auto flex items-center justify-center gap-2 text-sm font-bold text-white/65 hover:text-white transition"
+          >
+            🧰 باز کردن تختهٔ تعاملی ↗
+          </a>
+
+          <p className="mt-3 text-center text-xs text-white/40 select-none">
             JAHANGIRI STUDIO © ۱۴۰۵ — تمام حقوق محفوظ است
           </p>
         </div>
