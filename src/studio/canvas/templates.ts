@@ -1,5 +1,5 @@
 /**
- * کتابخانهٔ ۲۲ قالب آمادهٔ JAHANGIRI STUDIO
+ * کتابخانهٔ ۲۷ قالب آمادهٔ JAHANGIRI STUDIO
  * هر قالب یک تابع واقعی است که اشکال و متون قابل ویرایش می‌سازد؛
  * پیش‌نمایش با رندر واقعی همان تابع تولید می‌شود (نه تصویر ثابت).
  */
@@ -160,7 +160,7 @@ function headerBar(
         x: PAGE_W / 2,
         y: 112,
         size: 18,
-        color: color,
+        color: '#FFFFFF',
         align: 'center',
         name: 'header-subtitle',
       }),
@@ -200,7 +200,7 @@ function scoreBox(label = 'نمره'): fabric.Object[] {
   ];
 }
 
-/* ─────────────────────── ۲۲ قالب ─────────────────────── */
+/* ─────────────────────── ۲۷ قالب ─────────────────────── */
 
 export const TEMPLATES: TemplateDef[] = [
   /* ۱–۶: کاربرگ‌های پایه‌های اول تا ششم */
@@ -1190,6 +1190,313 @@ export const TEMPLATES: TemplateDef[] = [
         ...scoreBox('نمره'),
         ...footer('ارقام مکانی — JAHANGIRI STUDIO'),
       ]);
+    },
+  },
+  /* ── ۲۳–۲۷: پنج قالب جدید ── */
+  {
+    id: 'weekly-plan',
+    name: 'برنامهٔ هفتگی من',
+    category: 'formal',
+    tags: ['برنامه', 'هفتگی', 'جدول', 'کلاس', 'درس', 'زنگ'],
+    build: (c) => {
+      c.backgroundColor = '#FFFFFF';
+      const objs: fabric.Object[] = [
+        ...headerBar('برنامهٔ هفتگی من', '#432A6B', 'درس‌ها و زنگ‌های روزانه'),
+        T('نام:', { x: PAGE_W - 56, y: 156, size: 20, name: 'label-name' }),
+        L(PAGE_W - 148, 188, PAGE_W - 56, 188, { stroke: '#14121A', strokeWidth: 2, name: 'line-name' }),
+        T('کلاس:', { x: 300, y: 156, size: 20, name: 'label-class' }),
+        L(56, 188, 300, 188, { stroke: '#14121A', strokeWidth: 2, name: 'line-class' }),
+      ];
+      const x0 = 56;
+      const x1 = PAGE_W - 56;
+      const tableW = x1 - x0;
+      const dayW = 118;
+      const slotW = (tableW - dayW) / 4;
+      const y0 = 224;
+      const headH = 46;
+      const rowH = 86;
+      const days = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه'];
+      const sample: string[][] = [
+        ['ریاضی', 'فارسی', 'علوم', 'ورزش'],
+        ['فارسی', 'هنر', 'ریاضی', 'مطالعه'],
+      ];
+      objs.push(R(x0, y0, tableW, headH, { fill: '#432A6B', stroke: '', name: 'thead' }));
+      objs.push(T('روز', { x: x0 + dayW / 2, y: y0 + 9, size: 20, align: 'center', color: '#FFFFFF', weight: 'bold', name: 'th-day' }));
+      ['زنگ اول', 'زنگ دوم', 'زنگ سوم', 'زنگ چهارم'].forEach((t, i) => {
+        objs.push(
+          T(t, {
+            x: x0 + dayW + slotW * (i + 0.5),
+            y: y0 + 11,
+            size: 17,
+            align: 'center',
+            color: '#FFD166',
+            weight: 'bold',
+            name: `th-${i}`,
+          }),
+        );
+      });
+      days.forEach((d, r) => {
+        const y = y0 + headH + r * rowH;
+        if (r % 2 === 0) {
+          objs.push(R(x0, y, tableW, rowH, { fill: '#F4F0FF', stroke: '', name: `rowbg-${r}` }));
+        }
+        objs.push(
+          T(d, { x: x0 + dayW / 2, y: y + rowH / 2 - 15, size: 19, align: 'center', color: '#432A6B', weight: 'bold', name: `day-${r}` }),
+        );
+        objs.push(L(x0 + dayW, y, x0 + dayW, y + rowH, { stroke: '#432A6B', strokeWidth: 1.5, name: `vsep-day-${r}` }));
+        for (let i = 1; i < 4; i++) {
+          objs.push(L(x0 + dayW + slotW * i, y, x0 + dayW + slotW * i, y + rowH, { stroke: '#C9B8F2', strokeWidth: 1, name: `vsep-${r}-${i}` }));
+        }
+        objs.push(L(x0, y + rowH, x1, y + rowH, { stroke: '#432A6B', strokeWidth: 1.5, name: `hsep-${r}` }));
+        if (r < 2) {
+          sample[r].forEach((cell, i) => {
+            objs.push(
+              T(cell, {
+                x: x0 + dayW + slotW * (i + 0.5),
+                y: y + rowH / 2 - 14,
+                size: 18,
+                align: 'center',
+                color: '#14121A',
+                name: `cell-${r}-${i}`,
+              }),
+            );
+          });
+        }
+      });
+      objs.push(R(x0, y0, tableW, headH + days.length * rowH, { fill: 'transparent', stroke: '#432A6B', strokeWidth: 3, name: 'table-frame' }));
+      objs.push(
+        T('دو روز اول نمونه است؛ بقیهٔ هفته را خودتان تکمیل کنید ✎', {
+          x: PAGE_W / 2,
+          y: y0 + headH + days.length * rowH + 26,
+          size: 18,
+          align: 'center',
+          color: '#7C4EC2',
+          name: 'hint',
+        }),
+      );
+      addAll(c, [...objs, ...footer('برنامهٔ هفتگی — JAHANGIRI STUDIO')]);
+    },
+  },
+  {
+    id: 'certificate',
+    name: 'لوح تقدیر',
+    category: 'formal',
+    tags: ['تقدیر', 'لوح', 'تشکر', 'جایزه', 'قدردانی', 'دیپلم'],
+    build: (c) => {
+      c.backgroundColor = '#FFFDF7';
+      const objs: fabric.Object[] = [
+        makeFrame(PAGE_W, PAGE_H, 'double', { color: '#B7770E', accent: '#E9B949', inset: 26 }),
+        T('تقدیرنامه', { x: PAGE_W / 2, y: 118, size: 78, font: 'Lalezar', align: 'center', color: '#B7770E', name: 'title' }),
+        T('به رسم یادبود', { x: PAGE_W / 2, y: 232, size: 22, align: 'center', color: '#8D99AE', name: 'subtitle' }),
+        T('این لوح به پاس تلاش‌های ارزشمند، پشتکار و کسب نتایج درخشان', {
+          x: PAGE_W / 2,
+          y: 330,
+          size: 24,
+          align: 'center',
+          color: '#2B2D42',
+          name: 'body1',
+        }),
+        T('تقدیم می‌شود', { x: PAGE_W / 2, y: 378, size: 24, align: 'center', color: '#2B2D42', name: 'body2' }),
+        T('نام و نام خانوادگی دانش‌آموز', {
+          x: PAGE_W / 2,
+          y: 452,
+          size: 36,
+          font: 'Lalezar',
+          align: 'center',
+          color: '#7C4EC2',
+          name: 'student',
+        }),
+        L(PAGE_W / 2 - 230, 516, PAGE_W / 2 + 230, 516, { stroke: '#E9B949', strokeWidth: 3, name: 'name-rule' }),
+        T('با آرزوی موفقیت‌های روزافزون', { x: PAGE_W / 2, y: 548, size: 20, align: 'center', color: '#8D99AE', name: 'wish' }),
+        T('امضا و مهر مدرسه:', { x: PAGE_W - 96, y: 790, size: 20, color: '#2B2D42', name: 'sig-label' }),
+        L(PAGE_W - 330, 838, PAGE_W - 96, 838, { stroke: '#2B2D42', strokeWidth: 2, name: 'sig-line' }),
+        T('تاریخ:', { x: 96, y: 790, size: 20, align: 'left', color: '#2B2D42', name: 'date-label' }),
+        L(96, 838, 320, 838, { stroke: '#2B2D42', strokeWidth: 2, name: 'date-line' }),
+      ];
+      const star = makeStar(5, { fill: '#FFD166', stroke: '#E9B949', strokeWidth: 4, name: 'orn-star' });
+      star.set({ left: PAGE_W / 2 - 52, top: 636, angle: 0 });
+      star.scaleToWidth(104);
+      const flowerL = makeFlower({ petal: '#F4A261', center: '#FFD166', name: 'orn-flower-l' });
+      flowerL.set({ left: 74, top: 96 });
+      flowerL.scaleToWidth(86);
+      const flowerR = makeFlower({ petal: '#F4A261', center: '#FFD166', name: 'orn-flower-r' });
+      flowerR.set({ left: PAGE_W - 160, top: 96 });
+      flowerR.scaleToWidth(86);
+      const leafL = makeLeaf({ fill: '#74C69D', stroke: '#2D6A4F', strokeWidth: 2, name: 'orn-leaf-l' });
+      leafL.set({ left: 92, top: PAGE_H - 200, angle: -30 });
+      leafL.scaleToWidth(74);
+      const leafR = makeLeaf({ fill: '#74C69D', stroke: '#2D6A4F', strokeWidth: 2, name: 'orn-leaf-r' });
+      leafR.set({ left: PAGE_W - 166, top: PAGE_H - 200, angle: 30 });
+      leafR.scaleToWidth(74);
+      addAll(c, [...objs, star, flowerL, flowerR, leafL, leafR, ...footer('تقدیرنامه — JAHANGIRI STUDIO', '#B7770E')]);
+    },
+  },
+  {
+    id: 'mind-map',
+    name: 'نقشهٔ ذهنی',
+    category: 'subject',
+    tags: ['نقشه ذهنی', 'مغز', 'ایده', 'برنامه‌ریزی', 'طرح'],
+    build: (c) => {
+      c.backgroundColor = '#FFFFFF';
+      const objs: fabric.Object[] = [
+        ...headerBar('نقشهٔ ذهنی', '#7C4EC2', 'ایده‌ها را دور محور اصلی بنویسید'),
+      ];
+      const cx = PAGE_W / 2;
+      const cy = 620;
+      const branches: Array<{ t: string; x: number; y: number; fill: string; tc: string }> = [
+        { t: 'هدف‌ها', x: cx + 210, y: 330, fill: '#FFD166', tc: '#4A3200' },
+        { t: 'منابع', x: cx + 250, y: 560, fill: '#5DDEFC', tc: '#04353F' },
+        { t: 'قدم اول', x: cx + 190, y: 790, fill: '#FF9FB2', tc: '#5C1024' },
+        { t: 'زمان‌بندی', x: cx - 210, y: 330, fill: '#2EC4B6', tc: '#04322E' },
+        { t: 'یادداشت‌ها', x: cx - 250, y: 560, fill: '#B797E5', tc: '#2E1A54' },
+        { t: 'نتیجه', x: cx - 190, y: 790, fill: '#EF6461', tc: '#FFFFFF' },
+      ];
+      branches.forEach((b, i) => {
+        objs.push(
+          L(cx, cy, b.x, b.y, { stroke: '#C9B8F2', strokeWidth: 3, strokeLineCap: 'round', name: `branch-line-${i}` }),
+        );
+        objs.push(
+          R(b.x - 108, b.y - 34, 216, 68, { fill: b.fill, stroke: '', rx: 34, ry: 34, name: `branch-${i}` }),
+        );
+        objs.push(
+          T(b.t, { x: b.x, y: b.y - 17, size: 24, align: 'center', color: b.tc, weight: 'bold', name: `branch-text-${i}` }),
+        );
+      });
+      objs.push(R(cx - 140, cy - 62, 280, 124, { fill: '#432A6B', stroke: '', rx: 62, ry: 62, name: 'core' }));
+      objs.push(T('ایدهٔ اصلی', { x: cx, y: cy - 24, size: 34, font: 'Lalezar', align: 'center', color: '#FFFFFF', name: 'core-text' }));
+      objs.push(
+        T('هر شاخه را با رنگ و کلمهٔ کلیدی پر کنید', {
+          x: PAGE_W / 2,
+          y: 950,
+          size: 20,
+          align: 'center',
+          color: '#8D99AE',
+          name: 'hint',
+        }),
+      );
+      addAll(c, [...objs, ...footer('نقشهٔ ذهنی — JAHANGIRI STUDIO')]);
+    },
+  },
+  {
+    id: 'vocabulary',
+    name: 'واژگان جدید',
+    category: 'subject',
+    tags: ['واژه', 'کلمه', 'دیکته', 'فارسی', 'معنی', 'جمله'],
+    build: (c) => {
+      c.backgroundColor = '#FFFFFF';
+      const objs: fabric.Object[] = [
+        ...headerBar('واژگان جدید', '#EF6461', 'درس فارسی — معنی و جمله‌سازی'),
+        ...nameDateRow(),
+      ];
+      const x0 = 56;
+      const x1 = PAGE_W - 56;
+      const tableW = x1 - x0;
+      const cols = [0.3, 0.3, 0.4];
+      const y0 = 224;
+      const headH = 48;
+      const rowH = 78;
+      const rows = 8;
+      const labels = ['واژه', 'معنی', 'جملهٔ من'];
+      objs.push(R(x0, y0, tableW, headH, { fill: '#EF6461', stroke: '', name: 'thead' }));
+      let acc = 0;
+      labels.forEach((lab, i) => {
+        const w = tableW * cols[i];
+        const cx = x0 + acc + w / 2;
+        objs.push(T(lab, { x: cx, y: y0 + 11, size: 20, align: 'center', color: '#FFFFFF', weight: 'bold', name: `th-${i}` }));
+        if (i > 0) objs.push(L(x0 + acc, y0, x0 + acc, y0 + headH + rows * rowH, { stroke: '#F5A9A0', strokeWidth: 1.5, name: `vsep-${i}` }));
+        acc += w;
+      });
+      for (let r = 0; r <= rows; r++) {
+        const y = y0 + headH + r * rowH;
+        objs.push(L(x0, y, x1, y, { stroke: r === rows ? '#EF6461' : '#F5C9C4', strokeWidth: r === rows ? 3 : 1.5, name: `hsep-${r}` }));
+      }
+      const words: Array<[string, string, string]> = [
+        ['مهربانی', 'خوش‌رفتاری و محبت', 'همسایهٔ مهربانی کرد.'],
+        ['پشتکار', 'تلاش پیوسته', 'با پشتکار درس خواند.'],
+        ['کنجکاوی', 'اشتیاق به دانستن', 'کنجکاوی علم می‌آورد.'],
+      ];
+      words.forEach(([w, m, s], r) => {
+        const y = y0 + headH + r * rowH;
+        objs.push(T(w, { x: x0 + tableW * 0.15, y: y + 22, size: 21, align: 'center', color: '#432A6B', weight: 'bold', name: `w-${r}` }));
+        objs.push(T(m, { x: x0 + tableW * 0.45, y: y + 24, size: 19, align: 'center', color: '#14121A', name: `m-${r}` }));
+        objs.push(T(s, { x: x0 + tableW * 0.8, y: y + 24, size: 18, align: 'center', color: '#8D99AE', name: `s-${r}` }));
+      });
+      objs.push(R(x0, y0, tableW, headH + rows * rowH, { fill: 'transparent', stroke: '#EF6461', strokeWidth: 3, name: 'table-frame' }));
+      objs.push(
+        T('سه واژهٔ نمونه دارد؛ بقیهٔ خانه‌ها را خودتان پر کنید', {
+          x: PAGE_W / 2,
+          y: y0 + headH + rows * rowH + 24,
+          size: 18,
+          align: 'center',
+          color: '#EF6461',
+          name: 'hint',
+        }),
+      );
+      addAll(c, [...objs, ...scoreBox('نمره'), ...footer('واژگان — JAHANGIRI STUDIO')]);
+    },
+  },
+  {
+    id: 'reading-poster',
+    name: 'پوستر کتاب بخوانیم',
+    category: 'poster',
+    tags: ['پوستر', 'کتاب', 'مطالعه', 'کتابخانه', 'خواندن'],
+    build: (c) => {
+      c.backgroundColor = '#FFF8E7';
+      const objs: fabric.Object[] = [
+        R(30, 30, PAGE_W - 60, PAGE_H - 60, { fill: 'transparent', stroke: '#E63946', strokeWidth: 6, rx: 26, ry: 26, name: 'border' }),
+        R(48, 48, PAGE_W - 96, PAGE_H - 96, { fill: 'transparent', stroke: '#FFD166', strokeWidth: 2.5, rx: 18, ry: 18, name: 'border-inner' }),
+        T('کتاب بخوانیم!', { x: PAGE_W / 2, y: 110, size: 84, font: 'Lalezar', align: 'center', color: '#E63946', name: 'title' }),
+        T('هر روز کمی بخوان، کمی یاد بگیر، کمی بزرگ‌تر شو', {
+          x: PAGE_W / 2,
+          y: 250,
+          size: 26,
+          align: 'center',
+          color: '#432A6B',
+          weight: 'bold',
+          name: 'slogan',
+        }),
+      ];
+      const books: Array<{ fill: string; angle: number; x: number }> = [
+        { fill: '#7C4EC2', angle: -8, x: PAGE_W / 2 - 250 },
+        { fill: '#2EC4B6', angle: 4, x: PAGE_W / 2 - 80 },
+        { fill: '#FFD166', angle: -3, x: PAGE_W / 2 + 90 },
+      ];
+      books.forEach((b, i) => {
+        const cover = R(b.x, 470, 150, 210, { fill: b.fill, stroke: '#2B2D42', strokeWidth: 4, rx: 6, ry: 6, angle: b.angle, name: `book-${i}` });
+        const pages = R(b.x + 18, 486, 120, 178, { fill: '#FFFFFF', stroke: '#2B2D42', strokeWidth: 2, angle: b.angle, name: `book-pages-${i}` });
+        const line1 = L(b.x + 36, 540, b.x + 122, 540, { stroke: '#8D99AE', strokeWidth: 3, angle: b.angle, name: `book-l1-${i}` });
+        const line2 = L(b.x + 36, 576, b.x + 122, 576, { stroke: '#8D99AE', strokeWidth: 3, angle: b.angle, name: `book-l2-${i}` });
+        objs.push(cover, pages, line1, line2);
+      });
+      objs.push(
+        T('۲۰ دقیقه در روز', { x: PAGE_W / 2, y: 740, size: 44, font: 'Lalezar', align: 'center', color: '#2EC4B6', name: 'time-title' }),
+      );
+      objs.push(
+        T('بهترین هدیه برای مغزت همین امروز شروع کن', {
+          x: PAGE_W / 2,
+          y: 826,
+          size: 24,
+          align: 'center',
+          color: '#432A6B',
+          name: 'cta',
+        }),
+      );
+      const star1 = makeStar(5, { fill: '#FFD166', stroke: '#E9B949', strokeWidth: 3, name: 'orn-star1' });
+      star1.set({ left: 96, top: 380, angle: -14 });
+      star1.scaleToWidth(72);
+      const star2 = makeStar(5, { fill: '#FFD166', stroke: '#E9B949', strokeWidth: 3, name: 'orn-star2' });
+      star2.set({ left: PAGE_W - 168, top: 384, angle: 12 });
+      star2.scaleToWidth(72);
+      const heart = makeHeart({ name: 'orn-heart' });
+      heart.set({ left: PAGE_W / 2 - 44, top: 906, angle: 6 });
+      heart.scaleToWidth(66);
+      const leafL = makeLeaf({ fill: '#74C69D', stroke: '#2D6A4F', strokeWidth: 2, name: 'orn-leaf-l' });
+      leafL.set({ left: 92, top: 940, angle: -40 });
+      leafL.scaleToWidth(70);
+      const leafR = makeLeaf({ fill: '#74C69D', stroke: '#2D6A4F', strokeWidth: 2, name: 'orn-leaf-r' });
+      leafR.set({ left: PAGE_W - 162, top: 940, angle: 40 });
+      leafR.scaleToWidth(70);
+      addAll(c, [...objs, star1, star2, heart, leafL, leafR, ...footer('کتاب بخوانیم — JAHANGIRI STUDIO', '#E63946')]);
     },
   },
 ];

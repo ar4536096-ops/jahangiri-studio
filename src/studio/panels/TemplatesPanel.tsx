@@ -1,4 +1,4 @@
-/** پنل قالب‌ها — ۲۲ قالب واقعی با پیش‌نمایش رندرشده */
+/** پنل قالب‌ها — ۲۷ قالب واقعی با پیش‌نمایش رندرشده */
 import { useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import {

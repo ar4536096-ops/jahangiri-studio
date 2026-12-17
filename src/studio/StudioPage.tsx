@@ -722,7 +722,7 @@ export function panelTitle(id: PanelId): string {
 function StartHints() {
   const { setOpenPanel } = useStudio();
   const hints: Array<[string, string, PanelId]> = [
-    ['۲۲ قالب آماده', 'کاربرگ، پوستر، قاب و دعوت‌نامه — همه قابل ویرایش', 'templates'],
+    ['۲۷ قالب آماده', 'کاربرگ، پوستر، قاب، تقدیرنامه و نقشهٔ ذهنی — همه قابل ویرایش', 'templates'],
     ['شکل‌ها و متن', 'مربع، دایره، قلب، ستاره، فلش و متن فارسی', 'shapes'],
     ['ابزار هوشمند', 'پالت رنگ، چیدمان، پس‌زمینه و تولید خودکار قاب', 'smart'],
     ['خروجی چاپی', 'PDF با اندازهٔ واقعی، PNG باکیفیت و چاپ مستقیم', null],
