@@ -94,3 +94,17 @@
 .orb {
   animation: float-orb 9s ease-in-out infinite;
 }
+
+/* ── حرکت نرم نورهای پس‌زمینهٔ منو ── */
+@keyframes orbDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(28px, -36px, 0) scale(1.07); }
+  66% { transform: translate3d(-22px, 24px, 0) scale(0.95); }
+}
+.orb-drift {
+  animation: orbDrift 20s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-drift { animation: none; }
+}

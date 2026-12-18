@@ -17,6 +17,7 @@ import {
   Download,
   FilePlus2,
   FolderOpen,
+  Loader2,
   LogOut,
   Menu as MenuIcon,
   Printer,
@@ -36,6 +37,7 @@ import {
   uid,
 } from '../lib/storage';
 import { ensureAllFonts } from '../lib/fonts';
+import { printCanvas } from '../lib/export';
 import type { TemplateDef } from './canvas/templates';
 import EditorCanvas from './EditorCanvas';
 import ToolRail, { type PanelId } from './ToolRail';
@@ -116,6 +118,21 @@ export default function StudioPage({ onLogout, onMenu }: Props) {
   const [toast, setToast] = useState<{ id: number; msg: string; kind: 'ok' | 'err' } | null>(null);
   const [showProjects, setShowProjects] = useState(false);
   const [showExport, setShowExport] = useState(false);
+  const [printing, setPrinting] = useState(false);
+
+  /** چاپ مستقیم: بدون دیالوگ، پیش‌نمایش پرینتر باز می‌شود */
+  const directPrint = async () => {
+    if (!canvas || printing) return;
+    setPrinting(true);
+    try {
+      await printCanvas(canvas, project.page.width, project.page.height);
+      notify('پنجرهٔ چاپ باز شد');
+    } catch (e) {
+      notify(e instanceof Error ? e.message : 'چاپ ممکن نشد.', 'err');
+    } finally {
+      setPrinting(false);
+    }
+  };
   const [historyState, setHistoryState] = useState({ canUndo: false, canRedo: false });
 
   const [project, setProject] = useState<Project>(() => {
@@ -522,11 +539,12 @@ export default function StudioPage({ onLogout, onMenu }: Props) {
             <span className="hidden lg:inline">خروجی</span>
           </button>
           <button
-            className="btn btn-ghost !px-2.5 hidden sm:inline-flex"
+            className="btn btn-ghost !px-2.5 hidden sm:inline-flex disabled:opacity-60"
             title="چاپ مستقیم"
-            onClick={() => setShowExport(true)}
+            onClick={() => void directPrint()}
+            disabled={printing}
           >
-            <Printer className="w-4 h-4" />
+            {printing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
           </button>
           {onMenu && (
             <button className="btn btn-soft !px-2.5" title="منو" onClick={onMenu}>
