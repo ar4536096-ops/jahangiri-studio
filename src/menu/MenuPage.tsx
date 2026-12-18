@@ -3,15 +3,16 @@
  * سه بخش جدا و حرفه‌ای: نسخه کامپیوتر (استودیو)، نسخه گوشی (تخته) و ویرایش عکس‌ها
  */
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ImagePlus, LogOut, Monitor, Smartphone } from 'lucide-react';
+import { ArrowLeft, History, ImagePlus, LogOut, Monitor, Smartphone } from 'lucide-react';
 
 interface Props {
   onComputer: () => void;
   onEditor: () => void;
+  onHistory: () => void;
   onLogout: () => void;
 }
 
-type CardKey = 'computer' | 'phone' | 'editor';
+type CardKey = 'computer' | 'phone' | 'editor' | 'history';
 
 interface CardDef {
   key: CardKey;
@@ -59,11 +60,21 @@ const CARDS: CardDef[] = [
     cta: 'باز کردن ویرایشگر',
     ctaClass: 'text-amber-700 group-hover:text-amber-800',
     glow: 'rgba(245,158,11,.16)',
-    span: 'sm:col-span-2 lg:col-span-1',
+  },
+  {
+    key: 'history',
+    title: 'تاریخچه‌ها',
+    desc: 'هر کاری که انجام دادی همین‌جاست — ادامه و ویرایش، دانلود و اشتراک، حذف دانه‌ای یا کل.',
+    chips: ['ادامه و ویرایش', 'دانلود و اشتراک', 'حذف دانه‌ای و کل'],
+    icon: History,
+    iconClass: 'from-sky-400 to-blue-600',
+    cta: 'باز کردن تاریخچه‌ها',
+    ctaClass: 'text-sky-700 group-hover:text-sky-800',
+    glow: 'rgba(56,189,248,.16)',
   },
 ];
 
-export default function MenuPage({ onComputer, onEditor, onLogout }: Props) {
+export default function MenuPage({ onComputer, onEditor, onHistory, onLogout }: Props) {
   const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
@@ -78,6 +89,7 @@ export default function MenuPage({ onComputer, onEditor, onLogout }: Props) {
   const handle = (key: CardKey) => {
     if (key === 'computer') onComputer();
     else if (key === 'editor') onEditor();
+    else if (key === 'history') onHistory();
     else window.location.href = 'takhteh.html';
   };
 
@@ -98,7 +110,7 @@ export default function MenuPage({ onComputer, onEditor, onLogout }: Props) {
         <div className="orb-drift absolute top-1/3 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-[#EF6461]/10 blur-3xl" style={{ animationDelay: '-13s' }} />
       </div>
 
-      <div className="relative w-full max-w-4xl animate-fade-in">
+      <div className="relative w-full max-w-5xl animate-fade-in">
         {/* سربرگ برند */}
         <div className="flex flex-col items-center text-center mb-9 sm:mb-11">
           <div className="p-[2px] rounded-[18px] bg-gradient-to-br from-lilac-400 via-fuchsia-400 to-teal-300 shadow-[0_0_48px_-12px_rgba(168,85,247,.75)]">
@@ -113,7 +125,7 @@ export default function MenuPage({ onComputer, onEditor, onLogout }: Props) {
         </div>
 
         {/* سه کارت — کامپیوتر اول (راست در فارسی، بالا در موبایل) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {CARDS.map((c, i) => {
             const Icon = c.icon;
             const recommended = c.key === 'computer' ? !isTouch : c.key === 'phone' ? isTouch : false;
@@ -124,7 +136,7 @@ export default function MenuPage({ onComputer, onEditor, onLogout }: Props) {
                 onClick={() => handle(c.key)}
                 onPointerMove={trackGlow}
                 style={{ animationDelay: `${i * 90}ms` }}
-                className={`group relative text-right bg-white rounded-3xl p-5 sm:p-6 shadow-soft transition-all duration-200 hover:-translate-y-2 hover:shadow-pop focus:outline-none focus:ring-4 focus:ring-lilac-400/60 active:translate-y-0 active:scale-[.985] animate-slide-up overflow-hidden cursor-pointer ${c.span ?? ''}`}
+                className={`group relative text-right bg-white rounded-3xl p-4 sm:p-5 shadow-soft transition-all duration-200 hover:-translate-y-2 hover:shadow-pop focus:outline-none focus:ring-4 focus:ring-lilac-400/60 active:translate-y-0 active:scale-[.985] animate-slide-up overflow-hidden cursor-pointer ${c.span ?? ''}`}
               >
                 {/* درخشش دنبال‌کنندهٔ نشانگر */}
                 <span

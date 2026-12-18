@@ -20,6 +20,7 @@ const BG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wCEAAQGBgkHCQkJCQ
 const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 let O=[],U=[],R=[],sel=[],tool='pen',color='#27235c',lw=4,multi=0,neat=0,bg=null,bgc='#fff',fit=0,W,H,live,drag,editing;
 const CU=['#fff','#e53935','#8bc34a','#8e44ad','#fdd835','#2e7d32','#222','#795548','#2196f3','#fb8c00'];
+try{const b=JSON.parse(localStorage.getItem('jahangiri.board.v1')||'null');if(Array.isArray(b)&&b.length)O=b}catch(e){}
 const save=()=>{U.push(JSON.stringify(O));if(U.length>80)U.shift();R=[]};
 function back(a,b){if(!a.length)return;b.push(JSON.stringify(O));O=JSON.parse(a.pop());sel=[];draw()}
 function size(){const r=$('wrap').getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);draw()}
@@ -59,7 +60,7 @@ g.beginPath();g.arc(cx,cy,Math.max(1.2,r*.022),0,7);g.fillStyle='#fff';g.fill();
 if(t=='img'){const im=getIm(o.src);if(im.complete&&im.naturalWidth)g.drawImage(im,x,y,w,h);else{g.fillStyle='#EDE9F7';g.fillRect(x,y,w,h)}}
 g.restore()}
 function draw(exp){g.fillStyle=bgc;g.fillRect(0,0,W,H);if(bg&&bg.complete){let w=W,h=H;if(fit){const k=Math.min(W/bg.width,H/bg.height);w=bg.width*k;h=bg.height*k}g.drawImage(bg,(W-w)/2,(H-h)/2,w,h)}O.forEach(obj);if(live)path(live,color,lw);
-if(!exp)sel.forEach(o=>{g.save();g.translate(o.x+o.w/2,o.y+o.h/2);g.rotate(o.a||0);g.setLineDash([6,4]);g.strokeStyle='#e91e63';g.lineWidth=2;g.strokeRect(-o.w/2,-o.h/2,o.w,o.h);g.setLineDash([]);for(const[a,b,c]of[[o.w/2,o.h/2,'#e91e63'],[0,-o.h/2-26,'#2196f3']]){g.beginPath();g.arc(a,b,11,0,7);g.fillStyle=c;g.fill()}g.restore()})}
+if(!exp)sel.forEach(o=>{g.save();g.translate(o.x+o.w/2,o.y+o.h/2);g.rotate(o.a||0);g.setLineDash([6,4]);g.strokeStyle='#e91e63';g.lineWidth=2;g.strokeRect(-o.w/2,-o.h/2,o.w,o.h);g.setLineDash([]);for(const[a,b,c]of[[o.w/2,o.h/2,'#e91e63'],[0,-o.h/2-26,'#2196f3']]){g.beginPath();g.arc(a,b,11,0,7);g.fillStyle=c;g.fill()}g.restore()});if(!exp){clearTimeout(window.__bS);window.__bS=setTimeout(()=>{try{const t=JSON.stringify(O);if(t===window.__bL)return;window.__bL=t;if(O.length){localStorage.setItem('jahangiri.board.v1',t);localStorage.setItem('jahangiri.board.updatedAt',''+Date.now());localStorage.setItem('jahangiri.board.thumb',cv.toDataURL('image/png'))}else{['jahangiri.board.v1','jahangiri.board.updatedAt','jahangiri.board.thumb'].forEach(k=>localStorage.removeItem(k))}}catch(e){}},400)}}
 const loc=(o,[px,py])=>{const cx=o.x+o.w/2,cy=o.y+o.h/2,a=-(o.a||0),dx=px-cx,dy=py-cy;return[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)]};
 function inside([px,py],q){let c=0;q.forEach(([ax,ay],i)=>{const[bx,by]=q[(i+1)%q.length];if(ay>py!=by>py&&px<ax+(py-ay)/(by-ay)*(bx-ax))c=!c});return c}
 function leaf(o,p){const[u,v]=loc(o,p),P=[u+o.x+o.w/2,v+o.y+o.h/2];if(o.t=='s')return inside(P,map(o,o.pts))&&o;if(o.t=='g')for(let i=o.k.length-1;i>=0;i--){const k=o.k[i],f=leaf({...k,x:o.x+k.x*o.w,y:o.y+k.y*o.h,w:k.w*o.w,h:k.h*o.h},P);if(f)return k.t=='s'?k:f}}

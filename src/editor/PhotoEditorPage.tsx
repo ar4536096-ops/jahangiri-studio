@@ -23,6 +23,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { getPhoto, newPhotoId, savePhoto, type PhotoRecord } from '../lib/photoHistory';
 import {
   ColorParams,
   DEFAULT_COLOR,
@@ -56,6 +57,9 @@ type BrushMode = 'erase' | 'restore';
 
 interface Props {
   onMenu: () => void;
+  /** شناسهٔ ورودی تاریخچه برای ادامهٔ ویرایش */
+  resumeId?: string | null;
+  onResumeUsed?: () => void;
 }
 
 interface HistEntry {
@@ -190,7 +194,7 @@ function resizeRect(mode: CropMode, r0: Rect, dx: number, dy: number, ratio: num
   };
 }
 
-export default function PhotoEditorPage({ onMenu }: Props) {
+export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Props) {
   // ── لایه‌های کاری ──
   const origRef = useRef<HTMLCanvasElement | null>(null);
   const maskRef = useRef<HTMLCanvasElement | null>(null);
@@ -254,6 +258,9 @@ export default function PhotoEditorPage({ onMenu }: Props) {
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const rafRef = useRef(0);
+  const photoIdRef = useRef<string | null>(null);
+  const photoDirtyRef = useRef(false);
+  const lastExportRef = useRef<Blob | null>(null);
   const histVersion = histIdxRef.current; // eslint-disable-line
 
   const hasImage = dims.w > 0;
@@ -265,6 +272,51 @@ export default function PhotoEditorPage({ onMenu }: Props) {
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   }, []);
+
+  // ── ذخیره در تاریخچه ──
+  const persistCurrent = useCallback(async (): Promise<void> => {
+    const orig = origRef.current;
+    const mask = maskRef.current;
+    if (!orig || !mask) return;
+    try {
+      const id = photoIdRef.current ?? newPhotoId();
+      photoIdRef.current = id;
+      const prev = await getPhoto(id);
+      const toBlob = (c: HTMLCanvasElement, type: string, q?: number) =>
+        new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('ساخت تصویر ناموفق بود.'))), type, q));
+      const [origBlob, maskBlob, thumbBlob] = await Promise.all([
+        toBlob(orig, 'image/jpeg', 0.94),
+        toBlob(mask, 'image/png'),
+        renderExport(orig, mask, { fmt: 'jpeg', quality: 0.72, maxW: 240, color, preset }),
+      ]);
+      const thumbUrl = await new Promise<string>((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(String(fr.result));
+        fr.onerror = () => rej(new Error('خواندن بندانگشتی ناموفق بود.'));
+        fr.readAsDataURL(thumbBlob);
+      });
+      const now = Date.now();
+      const rec: PhotoRecord = {
+        id,
+        title: fileName.trim() || prev?.title || 'عکس ویرایش‌شده',
+        name: fileName.trim() || 'جهانگیری-عکس',
+        createdAt: prev?.createdAt ?? now,
+        updatedAt: now,
+        thumb: thumbUrl,
+        origBlob,
+        maskBlob,
+        exportBlob: lastExportRef.current ?? prev?.exportBlob ?? null,
+        w: orig.width,
+        h: orig.height,
+        color: { ...color },
+        preset,
+      };
+      await savePhoto(rec);
+      photoDirtyRef.current = false;
+    } catch {
+      // ذخیرهٔ تاریخچه اختیاری است — خطا ویرایش را متوقف نمی‌کند
+    }
+  }, [color, preset, fileName]);
 
   // ── ترکیب نمایش (rAF) ──
   const scheduleCompose = useCallback(() => {
@@ -293,6 +345,7 @@ export default function PhotoEditorPage({ onMenu }: Props) {
     const orig = origRef.current;
     const mask = maskRef.current;
     if (!orig || !mask) return;
+    photoDirtyRef.current = true;
     const arr = historyRef.current.slice(0, histIdxRef.current + 1);
     arr.push({ orig: cloneCanvas(orig), mask: cloneCanvas(mask) });
     while (arr.length > MAX_HISTORY) arr.shift();
@@ -344,6 +397,11 @@ export default function PhotoEditorPage({ onMenu }: Props) {
     if (histIdxRef.current < historyRef.current.length - 1) restoreAt(histIdxRef.current + 1);
   }, [restoreAt]);
 
+  // تغییر رنگ/جلوه هم ویرایش محسوب می‌شود
+  useEffect(() => {
+    if (origRef.current) photoDirtyRef.current = true;
+  }, [color, preset]);
+
   // ── بارگذاری عکس ──
   const loadFile = useCallback(
     async (file: File) => {
@@ -366,6 +424,9 @@ export default function PhotoEditorPage({ onMenu }: Props) {
         setAiErr(null);
         setLastSize(null);
         setEstSize(null);
+        photoIdRef.current = null;
+        photoDirtyRef.current = true;
+        lastExportRef.current = null;
         const f = computeFit(c.width, c.height);
         fitRef.current = f;
         viewDirtyRef.current = false;
@@ -379,6 +440,63 @@ export default function PhotoEditorPage({ onMenu }: Props) {
     },
     [computeFit, notify, scheduleCompose],
   );
+
+  // ── ادامهٔ ویرایش از تاریخچه ──
+  const resumeUsedRef = useRef(onResumeUsed);
+  resumeUsedRef.current = onResumeUsed;
+  useEffect(() => {
+    if (!resumeId) return;
+    let alive = true;
+    void (async () => {
+      const rec = await getPhoto(resumeId);
+      if (!alive) return;
+      if (!rec) {
+        resumeUsedRef.current?.();
+        return;
+      }
+      try {
+        const [ob, mb] = await Promise.all([createImageBitmap(rec.origBlob), createImageBitmap(rec.maskBlob)]);
+        const orig = createCanvas(ob.width, ob.height);
+        ctx2d(orig).drawImage(ob, 0, 0);
+        const mask = createCanvas(mb.width, mb.height);
+        ctx2d(mask).drawImage(mb, 0, 0);
+        ob.close();
+        mb.close();
+        origRef.current = orig;
+        maskRef.current = mask;
+        historyRef.current = [{ orig: cloneCanvas(orig), mask: cloneCanvas(mask) }];
+        histIdxRef.current = 0;
+        photoIdRef.current = rec.id;
+        photoDirtyRef.current = false;
+        lastExportRef.current = rec.exportBlob ?? null;
+        setDims({ w: orig.width, h: orig.height });
+        setColor({ ...rec.color });
+        setPreset(rec.preset as PresetId);
+        if (rec.name) setFileName(rec.name);
+        setTool('crop');
+        setRatio('free');
+        setCropRect(maxRectForRatio(orig.width, orig.height, null));
+        setAiErr(null);
+        setLastSize(null);
+        setEstSize(null);
+        const f = computeFit(orig.width, orig.height);
+        fitRef.current = f;
+        viewDirtyRef.current = false;
+        setView(f);
+        scheduleCompose();
+        force();
+        notify('ادامه از تاریخچه ✓');
+      } catch {
+        notify('باز کردن مورد تاریخچه ممکن نشد.', 'err');
+      } finally {
+        if (alive) resumeUsedRef.current?.();
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeId]);
 
   // ── ریسایز مرحله ──
   useEffect(() => {
@@ -766,12 +884,23 @@ export default function PhotoEditorPage({ onMenu }: Props) {
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      lastExportRef.current = blob;
       setLastSize(blob.size);
       notify(`ذخیره شد ✓ — ${bytesLabel(blob.size)}`);
+      await persistCurrent();
     } catch (e) {
       notify(e instanceof Error ? e.message : 'تولید خروجی ممکن نشد.', 'err');
     } finally {
       setExporting(false);
+    }
+  };
+
+  /** خروج از ویرایشگر: اگر تغییری هست، اول در تاریخچه ذخیره می‌شود */
+  const leave = () => {
+    if (origRef.current && photoDirtyRef.current) {
+      void persistCurrent().finally(onMenu);
+    } else {
+      onMenu();
     }
   };
 
@@ -1124,7 +1253,7 @@ export default function PhotoEditorPage({ onMenu }: Props) {
     <div className="h-screen flex flex-col bg-[#100e16] text-white overflow-hidden select-none">
       {/* ── سربرگ ── */}
       <header className="h-14 shrink-0 flex items-center gap-2 px-3 bg-[#16131f] border-b border-white/10">
-        <button className="btn btn-soft !px-3 !bg-white/8 !border-white/10 !text-white/85" title="بازگشت به منو" onClick={onMenu}>
+        <button className="btn btn-soft !px-3 !bg-white/8 !border-white/10 !text-white/85" title="بازگشت به منو" onClick={leave}>
           <ArrowLeft className="w-4 h-4" />
           <span className="hidden sm:inline">منو</span>
         </button>
