@@ -3,16 +3,17 @@
  * سه بخش جدا و حرفه‌ای: نسخه کامپیوتر (استودیو)، نسخه گوشی (تخته) و ویرایش عکس‌ها
  */
 import { useEffect, useState } from 'react';
-import { ArrowLeft, History, ImagePlus, LogOut, Monitor, Smartphone } from 'lucide-react';
+import { ArrowLeft, Clapperboard, History, ImagePlus, LogOut, Monitor, Smartphone } from 'lucide-react';
 
 interface Props {
   onComputer: () => void;
   onEditor: () => void;
   onHistory: () => void;
+  onVideo: () => void;
   onLogout: () => void;
 }
 
-type CardKey = 'computer' | 'phone' | 'editor' | 'history';
+type CardKey = 'computer' | 'phone' | 'editor' | 'history' | 'video';
 
 interface CardDef {
   key: CardKey;
@@ -72,9 +73,20 @@ const CARDS: CardDef[] = [
     ctaClass: 'text-sky-700 group-hover:text-sky-800',
     glow: 'rgba(56,189,248,.16)',
   },
+  {
+    key: 'video',
+    title: 'ادیت ویدیو',
+    desc: 'برش، متن متحرک و موشن گرافیک، جلوه‌های رنگی، کنترل صدا و خروجی با کیفیت‌های مختلف.',
+    chips: ['متن متحرک', 'عمودی و افقی', 'خروجی حرفه‌ای'],
+    icon: Clapperboard,
+    iconClass: 'from-fuchsia-500 to-purple-600',
+    cta: 'باز کردن ادیت ویدیو',
+    ctaClass: 'text-fuchsia-700 group-hover:text-fuchsia-800',
+    glow: 'rgba(217,70,239,.16)',
+  },
 ];
 
-export default function MenuPage({ onComputer, onEditor, onHistory, onLogout }: Props) {
+export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onLogout }: Props) {
   const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
@@ -90,6 +102,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onLogout }: 
     if (key === 'computer') onComputer();
     else if (key === 'editor') onEditor();
     else if (key === 'history') onHistory();
+    else if (key === 'video') onVideo();
     else window.location.href = 'takhteh.html';
   };
 
@@ -108,12 +121,13 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onLogout }: 
         <div className="orb-drift absolute -top-36 -right-28 w-[26rem] h-[26rem] rounded-full bg-lilac-600/30 blur-3xl" style={{ animationDelay: '0s' }} />
         <div className="orb-drift absolute -bottom-44 -left-24 w-[30rem] h-[30rem] rounded-full bg-lilac-500/20 blur-3xl" style={{ animationDelay: '-7s' }} />
         <div className="orb-drift absolute top-1/3 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-[#EF6461]/10 blur-3xl" style={{ animationDelay: '-13s' }} />
+        <div className="orb-drift absolute -top-16 left-16 w-64 h-64 rounded-full bg-fuchsia-500/15 blur-3xl" style={{ animationDelay: '-4s' }} />
       </div>
 
       <div className="relative w-full max-w-5xl animate-fade-in">
         {/* سربرگ برند */}
         <div className="flex flex-col items-center text-center mb-9 sm:mb-11">
-          <div className="p-[2px] rounded-[18px] bg-gradient-to-br from-lilac-400 via-fuchsia-400 to-teal-300 shadow-[0_0_48px_-12px_rgba(168,85,247,.75)]">
+          <div className="float-soft p-[2px] rounded-[18px] bg-gradient-to-br from-lilac-400 via-fuchsia-400 to-teal-300 shadow-[0_0_48px_-12px_rgba(168,85,247,.75)]">
             <div className="w-16 h-16 rounded-[16px] bg-gradient-to-br from-lilac-500 to-lilac-700 text-white flex items-center justify-center font-black font-display text-3xl">
               J
             </div>
@@ -125,7 +139,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onLogout }: 
         </div>
 
         {/* سه کارت — کامپیوتر اول (راست در فارسی، بالا در موبایل) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
           {CARDS.map((c, i) => {
             const Icon = c.icon;
             const recommended = c.key === 'computer' ? !isTouch : c.key === 'phone' ? isTouch : false;
@@ -172,7 +186,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onLogout }: 
                   <span className={`text-sm font-black transition-all ${c.ctaClass}`}>{c.cta}</span>
                   <span
                     className={`inline-flex w-9 h-9 rounded-xl bg-lilac-50 text-lilac-700 items-center justify-center transition-all duration-200 group-hover:-translate-x-1 ${
-                      c.key === 'phone' ? 'bg-teal-50 text-teal-700' : c.key === 'editor' ? 'bg-amber-50 text-amber-700' : ''
+                      c.key === 'phone' ? 'bg-teal-50 text-teal-700' : c.key === 'editor' ? 'bg-amber-50 text-amber-700' : c.key === 'video' ? 'bg-fuchsia-50 text-fuchsia-700' : ''
                     }`}
                   >
                     <ArrowLeft className="w-4.5 h-4.5" />

@@ -105,6 +105,25 @@
   animation: orbDrift 20s ease-in-out infinite;
   will-change: transform;
 }
+
+/* ── شناوری ملایم لوگوی منو ── */
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.float-soft {
+  animation: gentleFloat 4.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-soft {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .orb-drift { animation: none; }
 }
