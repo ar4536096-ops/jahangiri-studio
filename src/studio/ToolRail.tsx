@@ -135,7 +135,8 @@ export default function ToolRail({ mobile }: Props) {
       label: 'تخته',
       icon: Presentation,
       active: false,
-      onClick: () => window.open('takhteh.html', '_blank', 'noopener'),
+      // بدون noopener تا نشست این تب به پنجرهٔ تخته منتقل شود (صفحهٔ داخلی و مورد اعتماد)
+      onClick: () => window.open('takhteh.html', '_blank'),
     },
   ];
 

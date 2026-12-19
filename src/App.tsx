@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getSession, logout } from './lib/auth';
 import LoginPage from './auth/LoginPage';
 import MenuPage from './menu/MenuPage';
@@ -11,11 +11,25 @@ type Stage = 'menu' | 'studio' | 'editor' | 'history';
 /**
  * JAHANGIRI STUDIO — استودیو جهانگیری
  * دروازهٔ رمز عبور → منوی اصلی (کامپیوتر / گوشی / ویرایش عکس / تاریخچه‌ها) → محیط انتخابی
+ * نشست در sessionStorage همین تب است؛ هر بار باز کردن سایت (تب تازه/رفرش)، رمز دوباره لازم است.
  */
 export default function App() {
   const [authed, setAuthed] = useState<boolean>(() => !!getSession());
   const [stage, setStage] = useState<Stage>('menu');
   const [resumeId, setResumeId] = useState<string | null>(null);
+
+  // اگر نشست (حداکثر ۱۲ ساعت) منقضی شد، خروج امن به صفحهٔ ورود
+  useEffect(() => {
+    if (!authed) return;
+    const t = window.setInterval(() => {
+      if (!getSession()) {
+        setAuthed(false);
+        setStage('menu');
+        setResumeId(null);
+      }
+    }, 60_000);
+    return () => window.clearInterval(t);
+  }, [authed]);
 
   const handleLogout = () => {
     logout();

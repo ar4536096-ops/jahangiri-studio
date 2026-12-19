@@ -13,9 +13,9 @@ const SALT = 'ms-auth-salt-v1';
 /** sha256('ms-auth-salt-v1:2738') — فقط هش منتشر می‌شود، نه رمز */
 const EXPECTED_HASH = 'd45d77427b4c1c395a4cfede9e63d4e81b0b63fd73db3ea8b9341a570d8784cc';
 
-const SESSION_KEY = 'jahangiri.auth.session';
+const SESSION_KEY = 'jahangiri.auth.session'; // در sessionStorage همین تب
 const FAILS_KEY = 'jahangiri.auth.fails';
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // ۱۲ ساعت
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // حداکثر عمر نشست در همین برگه
 const MAX_FAILS = 5;
 const LOCK_WINDOW_MS = 10 * 60 * 1000; // پنجرهٔ ۱۰ دقیقه‌ای
 
@@ -115,14 +115,36 @@ function randomToken(): string {
     .join('');
 }
 
+/**
+ * نشست در sessionStorage همین تب نگه داشته می‌شود:
+ * - ناوبری داخلی (منو ← تخته ← برگشت) نشست را نگه می‌دارد
+ * - تب تازه / بستن برگه ← دوباره رمز لازم است
+ * - تازه‌سازی (F5) ← نشست پاک و رمز دوباره پرسیده می‌شود
+ * نشست‌های قدیمی (localStorage نسخه‌های قبلی) هم پاک می‌شوند.
+ */
+function purgeLegacyAndReload(): void {
+  try {
+    localStorage.removeItem(SESSION_KEY); // پاک‌سازی نشست‌های ذخیره‌شدهٔ قدیمی
+  } catch {
+    /* ignore */
+  }
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    if (nav && nav.type === 'reload') sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+purgeLegacyAndReload();
+
 export function getSession(): Session | null {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as Session;
     if (!s?.token || typeof s.expiresAt !== 'number') return null;
     if (Date.now() > s.expiresAt) {
-      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
       return null;
     }
     return s;
@@ -138,7 +160,7 @@ export function createSession(): Session {
     expiresAt: Date.now() + SESSION_TTL_MS,
   };
   try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
   } catch {
     /* ignore */
   }
@@ -147,7 +169,7 @@ export function createSession(): Session {
 
 export function endSession(): void {
   try {
-    localStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
   } catch {
     /* ignore */
   }

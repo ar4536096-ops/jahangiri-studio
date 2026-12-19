@@ -241,7 +241,7 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
 
   // خروجی
   const [fmt, setFmt] = useState<'jpeg' | 'png' | 'webp'>('jpeg');
-  const [quality, setQuality] = useState(0.92);
+  const [quality, setQuality] = useState(0.96);
   const [sizeMode, setSizeMode] = useState<'orig' | '1280' | '1920' | 'custom'>('orig');
   const [customW, setCustomW] = useState(1600);
   const [fileName, setFileName] = useState('جهانگیری-عکس');
@@ -287,7 +287,7 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
       const [origBlob, maskBlob, thumbBlob] = await Promise.all([
         toBlob(orig, 'image/jpeg', 0.94),
         toBlob(mask, 'image/png'),
-        renderExport(orig, mask, { fmt: 'jpeg', quality: 0.72, maxW: 240, color, preset }),
+        renderExport(orig, mask, { fmt: 'jpeg', quality: 0.85, maxW: 480, color, preset }),
       ]);
       const thumbUrl = await new Promise<string>((res, rej) => {
         const fr = new FileReader();
@@ -944,8 +944,8 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
           <button
             key={t.id}
             onClick={() => setTool(t.id)}
-            className={`flex-1 flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-black transition ${
-              tool === t.id ? 'bg-lilac-600 text-white shadow-soft' : 'text-white/55 hover:text-white hover:bg-white/5'
+            className={`flex-1 flex flex-col items-center gap-1 rounded-xl py-2.5 text-xs font-black transition ${
+              tool === t.id ? 'bg-lilac-600 text-white shadow-soft' : 'text-white/70 hover:text-white hover:bg-white/5'
             }`}
           >
             <t.icon className="w-4.5 h-4.5" />
@@ -959,7 +959,7 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
         {tool === 'crop' && (
           <>
             <div>
-              <span className="text-xs font-black text-white/60">نسبت تصویر</span>
+              <span className="text-[13px] font-black text-white/75">نسبت تصویر</span>
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {RATIOS.map((r) => (
                   <button
@@ -973,17 +973,26 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-white/40 mt-2 leading-5">قاب را بکشید؛ گوشه‌ها و لبه‌ها برای تنظیم دقیق‌اند.</p>
+              <p className="text-xs text-white/55 mt-2 leading-5">قاب را بکشید؛ گوشه‌ها و لبه‌ها برای تنظیم دقیق‌اند.</p>
+
+              {cropRect && (
+                <div className="mt-2.5 flex items-center justify-between rounded-xl bg-white/8 border border-white/10 px-3.5 py-2.5">
+                  <span className="text-[13px] font-black text-white/75">اندازهٔ برش</span>
+                  <span className="text-sm font-black text-lilac-300 tabular-nums">
+                    {Math.round(cropRect.w)} × {Math.round(cropRect.h)} پیکسل
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              <button className="btn btn-soft !text-white/85 !bg-white/8 !border-white/10 !py-2 text-xs" onClick={() => bakeTransform('rot')}>
+              <button className="btn btn-soft !text-white/85 !bg-white/8 !border-white/10 !py-2.5 text-xs" onClick={() => bakeTransform('rot')}>
                 <RotateCw className="w-4 h-4" /> چرخش
               </button>
-              <button className="btn btn-soft !text-white/85 !bg-white/8 !border-white/10 !py-2 text-xs" onClick={() => bakeTransform('fh')}>
+              <button className="btn btn-soft !text-white/85 !bg-white/8 !border-white/10 !py-2.5 text-xs" onClick={() => bakeTransform('fh')}>
                 <FlipHorizontal className="w-4 h-4" /> آینه
               </button>
-              <button className="btn btn-soft !text-white/85 !bg-white/8 !border-white/10 !py-2 text-xs" onClick={() => bakeTransform('fv')}>
+              <button className="btn btn-soft !text-white/85 !bg-white/8 !border-white/10 !py-2.5 text-xs" onClick={() => bakeTransform('fv')}>
                 <FlipVertical className="w-4 h-4" /> عمودی
               </button>
             </div>
@@ -1001,15 +1010,15 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
               <div className="flex items-center gap-2 text-sm font-black text-white">
                 <Sparkles className="w-4 h-4 text-lilac-300" /> حذف خودکار با هوش مصنوعی
               </div>
-              <p className="text-[11px] text-white/55 mt-1.5 leading-5">
+              <p className="text-xs text-white/60 mt-1.5 leading-5">
                 پس‌زمینه در چند ثانیه تشخیص داده و حذف می‌شود (برای اولین بار دانلود مدل لازم است).
               </p>
               <button className="btn btn-primary w-full mt-3 !py-2.5" onClick={() => void runAI()} disabled={!!aiBusy}>
                 {aiBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 {aiBusy ? 'در حال انجام…' : 'شروع حذف خودکار'}
               </button>
-              {aiBusy && <p className="text-[11px] text-lilac-200 mt-2 text-center">{aiBusy}</p>}
-              {aiErr && <p className="text-[11px] text-rose-300 mt-2 leading-5">{aiErr}</p>}
+              {aiBusy && <p className="text-xs text-lilac-200 mt-2 text-center">{aiBusy}</p>}
+              {aiErr && <p className="text-xs text-rose-300 mt-2 leading-5">{aiErr}</p>}
             </div>
 
             <div className="space-y-3">
@@ -1034,12 +1043,12 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
 
               {bgMode === 'wand' ? (
                 <div>
-                  <div className="flex justify-between text-xs">
-                    <span className="font-black text-white/60">تحمل رنگ</span>
+                  <div className="flex justify-between text-[13px]">
+                    <span className="font-black text-white/75">تحمل رنگ</span>
                     <span className="text-lilac-300 font-black">{tolerance}</span>
                   </div>
                   <input type="range" min={4} max={90} value={tolerance} onChange={(e) => setTolerance(+e.target.value)} className={sliderCls} />
-                  <p className="text-[11px] text-white/45 mt-1.5 leading-5">روی پس‌زمینهٔ عکس کلیک کنید تا همان رنگ حذف شود.</p>
+                  <p className="text-xs text-white/55 mt-1.5 leading-5">روی پس‌زمینهٔ عکس کلیک کنید تا همان رنگ حذف شود.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -1062,12 +1071,12 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
                     </button>
                   </div>
                   <div>
-                    <div className="flex justify-between text-xs">
-                      <span className="font-black text-white/60">اندازهٔ قلم</span>
+                    <div className="flex justify-between text-[13px]">
+                      <span className="font-black text-white/75">اندازهٔ قلم</span>
                       <span className="text-lilac-300 font-black">{brushSize}</span>
                     </div>
                     <input type="range" min={12} max={320} value={brushSize} onChange={(e) => setBrushSize(+e.target.value)} className={sliderCls} />
-                    <p className="text-[11px] text-white/45 mt-1.5 leading-5">روی عکس بکشید؛ با «بازگردانی» هر بخش برگردد.</p>
+                    <p className="text-xs text-white/55 mt-1.5 leading-5">روی عکس بکشید؛ با «بازگردانی» هر بخش برگردد.</p>
                   </div>
                 </div>
               )}
@@ -1084,22 +1093,22 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
           <>
             <div className="space-y-3.5">
               <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="font-black text-white/60">روشنایی</span>
+                <div className="flex justify-between text-[13px] mb-1">
+                  <span className="font-black text-white/75">روشنایی</span>
                   <span className="text-lilac-300 font-black">{color.b}%</span>
                 </div>
                 <input type="range" min={40} max={170} value={color.b} onChange={(e) => setColor({ ...color, b: +e.target.value })} className={sliderCls} />
               </div>
               <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="font-black text-white/60">کنتراست</span>
+                <div className="flex justify-between text-[13px] mb-1">
+                  <span className="font-black text-white/75">کنتراست</span>
                   <span className="text-lilac-300 font-black">{color.c}%</span>
                 </div>
                 <input type="range" min={40} max={180} value={color.c} onChange={(e) => setColor({ ...color, c: +e.target.value })} className={sliderCls} />
               </div>
               <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="font-black text-white/60">اشباع رنگ</span>
+                <div className="flex justify-between text-[13px] mb-1">
+                  <span className="font-black text-white/75">اشباع رنگ</span>
                   <span className="text-lilac-300 font-black">{color.s}%</span>
                 </div>
                 <input type="range" min={0} max={220} value={color.s} onChange={(e) => setColor({ ...color, s: +e.target.value })} className={sliderCls} />
@@ -1107,14 +1116,14 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
             </div>
 
             <div>
-              <span className="text-xs font-black text-white/60">جلوه‌ها</span>
+              <span className="text-[13px] font-black text-white/75">جلوه‌ها</span>
               <div className="grid grid-cols-3 gap-1.5 mt-2">
                 {PRESETS.map((p) => (
                   <button
                     key={p.id}
                     onClick={() => setPreset(p.id)}
-                    className={`py-2 rounded-xl text-[11px] font-black transition ${
-                      preset === p.id ? 'bg-lilac-500 text-white' : 'bg-white/8 text-white/60 hover:bg-white/14'
+                    className={`py-2 rounded-xl text-xs font-black transition ${
+                      preset === p.id ? 'bg-lilac-500 text-white' : 'bg-white/8 text-white/70 hover:bg-white/14'
                     }`}
                   >
                     {p.label}
@@ -1138,7 +1147,7 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
                 بازنشانی رنگ
               </button>
             </div>
-            <p className="text-[11px] text-white/40 leading-5">
+            <p className="text-xs text-white/55 leading-5">
               تغییرات رنگ روی خروجی نهایی هم اعمال می‌شوند؛ «تصحیح خودکار» برای عکس‌های تیره یا بی‌کنتراست عالی است.
             </p>
           </>
@@ -1148,7 +1157,7 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
         {tool === 'out' && (
           <>
             <div>
-              <span className="text-xs font-black text-white/60">فرمت فایل</span>
+              <span className="text-[13px] font-black text-white/75">فرمت فایل</span>
               <div className="grid grid-cols-3 gap-1.5 mt-2">
                 {([
                   ['jpeg', 'JPG'],
@@ -1159,7 +1168,7 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
                     key={v}
                     onClick={() => setFmt(v)}
                     className={`py-2.5 rounded-xl text-xs font-black transition ${
-                      fmt === v ? 'bg-lilac-500 text-white' : 'bg-white/8 text-white/60 hover:bg-white/14'
+                      fmt === v ? 'bg-lilac-500 text-white' : 'bg-white/8 text-white/70 hover:bg-white/14'
                     }`}
                   >
                     {l}
@@ -1170,8 +1179,8 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
 
             {fmt !== 'png' && (
               <div>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="font-black text-white/60">کیفیت و فشرده‌سازی</span>
+                <div className="flex justify-between text-[13px] mb-1">
+                  <span className="font-black text-white/75">کیفیت و فشرده‌سازی</span>
                   <span className="text-lilac-300 font-black">{Math.round(quality * 100)}٪</span>
                 </div>
                 <input
@@ -1186,7 +1195,7 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
             )}
 
             <div>
-              <span className="text-xs font-black text-white/60">ابعاد خروجی</span>
+              <span className="text-[13px] font-black text-white/75">ابعاد خروجی</span>
               <div className="grid grid-cols-4 gap-1.5 mt-2">
                 {([
                   ['orig', 'اصلی'],
@@ -1197,8 +1206,8 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
                   <button
                     key={v}
                     onClick={() => setSizeMode(v)}
-                    className={`py-2 rounded-xl text-[11px] font-black transition ${
-                      sizeMode === v ? 'bg-lilac-500 text-white' : 'bg-white/8 text-white/60 hover:bg-white/14'
+                    className={`py-2 rounded-xl text-xs font-black transition ${
+                      sizeMode === v ? 'bg-lilac-500 text-white' : 'bg-white/8 text-white/70 hover:bg-white/14'
                     }`}
                   >
                     {l}
@@ -1215,13 +1224,13 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
                     onChange={(e) => setCustomW(+e.target.value || 1600)}
                     className="w-28 bg-white/8 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-lilac-400"
                   />
-                  <span className="text-[11px] text-white/45">پیکسل عرض — ارتفاع خودکار</span>
+                  <span className="text-xs text-white/55">پیکسل عرض — ارتفاع خودکار</span>
                 </div>
               )}
             </div>
 
             <label className="block">
-              <span className="text-xs font-black text-white/60">نام فایل</span>
+              <span className="text-[13px] font-black text-white/75">نام فایل</span>
               <input
                 value={fileName}
                 onChange={(e) => setFileName(e.target.value)}
@@ -1230,13 +1239,13 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
             </label>
 
             <div className="rounded-2xl bg-white/6 border border-white/10 p-3.5 flex items-center justify-between">
-              <span className="text-xs font-black text-white/60">حجم تقریبی خروجی</span>
+              <span className="text-[13px] font-black text-white/75">حجم تقریبی خروجی</span>
               <span className="text-sm font-black text-lilac-300">
                 {estBusy ? <Loader2 className="w-4 h-4 animate-spin inline" /> : estSize != null ? bytesLabel(estSize) : '—'}
               </span>
             </div>
             {lastSize != null && (
-              <p className="text-[11px] text-white/45 text-center">آخرین ذخیره: {bytesLabel(lastSize)}</p>
+              <p className="text-xs text-white/55 text-center">آخرین ذخیره: {bytesLabel(lastSize)}</p>
             )}
 
             <button className="btn btn-primary w-full !py-3 text-base" onClick={() => void download()} disabled={exporting}>
@@ -1263,7 +1272,7 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
         <div className="min-w-0">
           <h1 className="font-display text-base sm:text-lg leading-tight text-white truncate">ویرایش عکس‌ها</h1>
         </div>
-        <span className="hidden lg:inline text-[11px] text-white/35 mr-3">برش، پس‌زمینه، رنگ و خروجی — برای گوشی و کامپیوتر</span>
+        <span className="hidden lg:inline text-xs text-white/45 mr-3">برش، پس‌زمینه، رنگ و خروجی — برای گوشی و کامپیوتر</span>
         <div className="ms-auto flex items-center gap-1.5">
           <button
             className="btn btn-soft !px-2.5 !bg-white/8 !border-white/10 !text-white/80 disabled:opacity-35"
@@ -1414,7 +1423,7 @@ export default function PhotoEditorPage({ onMenu, resumeId, onResumeUsed }: Prop
 
           {/* راهنمای ابزار فعال */}
           {hasImage && (
-            <div className="absolute bottom-3 right-3 text-[11px] text-white/70 bg-black/55 backdrop-blur rounded-full px-3.5 py-1.5 border border-white/10 pointer-events-none">
+            <div className="absolute bottom-3 right-3 text-xs text-white/75 bg-black/55 backdrop-blur rounded-full px-3.5 py-1.5 border border-white/10 pointer-events-none">
               {tool === 'crop'
                 ? 'قاب را بکشید • دو انگشت = بزرگ‌نمایی'
                 : tool === 'bg'

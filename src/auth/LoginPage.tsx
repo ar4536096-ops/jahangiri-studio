@@ -159,7 +159,8 @@ export default function LoginPage({ onLogin }: Props) {
             <div className="mt-6 flex items-start gap-2 text-xs text-ink/45 bg-lilac-50 rounded-xl px-3.5 py-3">
               <ShieldCheck className="w-4 h-4 mt-px shrink-0 text-lilac-600" />
               <span>
-                ورود مدیریت‌شده است؛ پس از ۵ تلاش ناموفق، ورود موقتاً مسدود می‌شود. نشست شما تا ۱۲ ساعت معتبر می‌ماند.
+                ورود مدیریت‌شده است؛ پس از ۵ تلاش ناموفق، ورود موقتاً مسدود می‌شود. برای امنیت بیشتر، در هر بار
+                باز کردن یا تازه‌سازی سایت دوباره رمز لازم است.
               </span>
             </div>
           </div>
