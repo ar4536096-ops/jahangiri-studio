@@ -358,7 +358,7 @@ export default function HistoryPage({ onMenu, onOpenStudio, onEditPhoto }: Props
 
       {/* سربرگ */}
       <header className="relative h-14 shrink-0 flex items-center gap-2.5 px-3 sm:px-5 border-b border-white/10 bg-ink/70 backdrop-blur">
-        <button className="btn btn-soft !px-3 !bg-white/8 !border-white/10 !text-white/85" title="بازگشت به منو" onClick={onMenu}>
+        <button className="btn btn-soft !px-3 !bg-white/15 !border-white/20 !text-white/90 hover:!bg-white/25" title="بازگشت به منو" onClick={onMenu}>
           <ArrowLeft className="w-4 h-4" />
           <span className="hidden sm:inline">منو</span>
         </button>
@@ -389,7 +389,7 @@ export default function HistoryPage({ onMenu, onOpenStudio, onEditPhoto }: Props
               key={f.id}
               onClick={() => setFilter(f.id)}
               className={`px-4 py-2 rounded-full text-xs font-black transition ${
-                filter === f.id ? 'bg-lilac-500 text-white shadow-soft' : 'bg-white/8 text-white/60 hover:bg-white/14 hover:text-white'
+                filter === f.id ? 'bg-lilac-500 text-white shadow-soft' : 'bg-white/15 text-white/90 hover:bg-white/25 hover:text-white'
               }`}
             >
               {f.label}
@@ -405,7 +405,7 @@ export default function HistoryPage({ onMenu, onOpenStudio, onEditPhoto }: Props
           </div>
         ) : items.length === 0 ? (
           <div className="py-16 sm:py-24 flex flex-col items-center text-center animate-slide-up">
-            <span className="w-20 h-20 rounded-3xl bg-white/6 border border-white/10 flex items-center justify-center">
+            <span className="w-20 h-20 rounded-3xl bg-white/10 border border-white/15 flex items-center justify-center">
               <History className="w-10 h-10 text-lilac-300" />
             </span>
             <h2 className="mt-5 font-display text-2xl text-white">هنوز کاری ذخیره نشده</h2>
