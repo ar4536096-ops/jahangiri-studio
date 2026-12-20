@@ -5,9 +5,10 @@ import MenuPage from './menu/MenuPage';
 import PhotoEditorPage from './editor/PhotoEditorPage';
 import HistoryPage from './history/HistoryPage';
 import VideoEditorPage from './video/VideoEditorPage';
+import DesignStudioPage from './design/DesignStudioPage';
 import StudioPage from './studio/StudioPage';
 
-type Stage = 'menu' | 'studio' | 'editor' | 'history' | 'video';
+type Stage = 'menu' | 'studio' | 'editor' | 'history' | 'video' | 'design';
 
 /**
  * JAHANGIRI STUDIO — استودیو جهانگیری
@@ -55,6 +56,7 @@ export default function App() {
       />
     );
   if (stage === 'video') return <VideoEditorPage onMenu={() => setStage('menu')} />;
+  if (stage === 'design') return <DesignStudioPage onMenu={() => setStage('menu')} />;
   if (stage === 'history')
     return (
       <HistoryPage
@@ -72,6 +74,7 @@ export default function App() {
       onEditor={() => setStage('editor')}
       onHistory={() => setStage('history')}
       onVideo={() => setStage('video')}
+      onDesign={() => setStage('design')}
       onLogout={handleLogout}
     />
   );

@@ -3,17 +3,18 @@
  * سه بخش جدا و حرفه‌ای: نسخه کامپیوتر (استودیو)، نسخه گوشی (تخته) و ویرایش عکس‌ها
  */
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Clapperboard, History, ImagePlus, LogOut, Monitor, Smartphone } from 'lucide-react';
+import { ArrowLeft, Clapperboard, History, ImagePlus, LogOut, Monitor, PenTool, Smartphone } from 'lucide-react';
 
 interface Props {
   onComputer: () => void;
   onEditor: () => void;
   onHistory: () => void;
   onVideo: () => void;
+  onDesign: () => void;
   onLogout: () => void;
 }
 
-type CardKey = 'computer' | 'phone' | 'editor' | 'history' | 'video';
+type CardKey = 'computer' | 'phone' | 'editor' | 'history' | 'video' | 'design';
 
 interface CardDef {
   key: CardKey;
@@ -84,9 +85,20 @@ const CARDS: CardDef[] = [
     ctaClass: 'text-fuchsia-700 group-hover:text-fuchsia-800',
     glow: 'rgba(217,70,239,.16)',
   },
+  {
+    key: 'design',
+    title: 'کانوا نسخهٔ ایرانی',
+    desc: 'طراحی پست و استوری و بنر با قالب‌های آماده، متن و شکل و تصویر، پس‌زمینه‌های زیبا و خروجی PNG و JPG.',
+    chips: ['قالب آماده', 'متن و شکل', 'خروجی PNG'],
+    icon: PenTool,
+    iconClass: 'from-orange-400 to-rose-500',
+    cta: 'شروع طراحی',
+    ctaClass: 'text-orange-700 group-hover:text-orange-800',
+    glow: 'rgba(249,115,22,.16)',
+  },
 ];
 
-export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onLogout }: Props) {
+export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onDesign, onLogout }: Props) {
   const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
@@ -103,6 +115,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onL
     else if (key === 'editor') onEditor();
     else if (key === 'history') onHistory();
     else if (key === 'video') onVideo();
+    else if (key === 'design') onDesign();
     else window.location.href = 'takhteh.html';
   };
 
@@ -139,7 +152,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onL
         </div>
 
         {/* سه کارت — کامپیوتر اول (راست در فارسی، بالا در موبایل) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 sm:gap-5">
           {CARDS.map((c, i) => {
             const Icon = c.icon;
             const recommended = c.key === 'computer' ? !isTouch : c.key === 'phone' ? isTouch : false;
@@ -186,7 +199,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onL
                   <span className={`text-sm font-black transition-all ${c.ctaClass}`}>{c.cta}</span>
                   <span
                     className={`inline-flex w-9 h-9 rounded-xl bg-lilac-50 text-lilac-700 items-center justify-center transition-all duration-200 group-hover:-translate-x-1 ${
-                      c.key === 'phone' ? 'bg-teal-50 text-teal-700' : c.key === 'editor' ? 'bg-amber-50 text-amber-700' : c.key === 'video' ? 'bg-fuchsia-50 text-fuchsia-700' : ''
+                      c.key === 'phone' ? 'bg-teal-50 text-teal-700' : c.key === 'editor' ? 'bg-amber-50 text-amber-700' : c.key === 'video' ? 'bg-fuchsia-50 text-fuchsia-700' : c.key === 'design' ? 'bg-orange-50 text-orange-700' : ''
                     }`}
                   >
                     <ArrowLeft className="w-4.5 h-4.5" />
