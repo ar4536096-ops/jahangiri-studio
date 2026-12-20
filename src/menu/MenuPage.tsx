@@ -3,7 +3,7 @@
  * سه بخش جدا و حرفه‌ای: نسخه کامپیوتر (استودیو)، نسخه گوشی (تخته) و ویرایش عکس‌ها
  */
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Clapperboard, History, ImagePlus, LogOut, Monitor, PenTool, Send, Smartphone } from 'lucide-react';
+import { ArrowLeft, Clapperboard, History, ImagePlus, LogOut, Monitor, PenTool, Send, Smartphone, Wrench } from 'lucide-react';
 
 interface Props {
   onComputer: () => void;
@@ -12,10 +12,11 @@ interface Props {
   onVideo: () => void;
   onDesign: () => void;
   onMessenger: () => void;
+  onServices: () => void;
   onLogout: () => void;
 }
 
-type CardKey = 'computer' | 'phone' | 'editor' | 'history' | 'video' | 'design' | 'messenger';
+type CardKey = 'computer' | 'phone' | 'editor' | 'history' | 'video' | 'design' | 'messenger' | 'services';
 
 interface CardDef {
   key: CardKey;
@@ -108,9 +109,20 @@ const CARDS: CardDef[] = [
     ctaClass: 'text-green-700 group-hover:text-green-800',
     glow: 'rgba(16,185,129,.16)',
   },
+  {
+    key: 'services',
+    title: 'خدمات',
+    desc: 'ماشین‌حساب دقیق بدون خطای اعشار و یادداشت‌های ذخیره‌شده — برای گوشی و کامپیوتر.',
+    chips: ['ماشین‌حساب دقیق', 'یادداشت دائمی', 'گوشی و کامپیوتر'],
+    icon: Wrench,
+    iconClass: 'from-cyan-300 to-sky-600',
+    cta: 'باز کردن خدمات',
+    ctaClass: 'text-cyan-700 group-hover:text-cyan-800',
+    glow: 'rgba(34,211,238,.16)',
+  },
 ];
 
-export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onDesign, onMessenger, onLogout }: Props) {
+export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onDesign, onMessenger, onServices, onLogout }: Props) {
   const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
@@ -129,6 +141,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onD
     else if (key === 'video') onVideo();
     else if (key === 'design') onDesign();
     else if (key === 'messenger') onMessenger();
+    else if (key === 'services') onServices();
     else window.location.href = 'takhteh.html';
   };
 
@@ -165,7 +178,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onD
         </div>
 
         {/* سه کارت — کامپیوتر اول (راست در فارسی، بالا در موبایل) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
           {CARDS.map((c, i) => {
             const Icon = c.icon;
             const recommended = c.key === 'computer' ? !isTouch : c.key === 'phone' ? isTouch : false;

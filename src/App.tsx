@@ -6,10 +6,11 @@ import PhotoEditorPage from './editor/PhotoEditorPage';
 import HistoryPage from './history/HistoryPage';
 import VideoEditorPage from './video/VideoEditorPage';
 import DesignStudioPage from './design/DesignStudioPage';
+import ServicesPage from './services/ServicesPage';
 import MessengerPage from './messenger/MessengerPage';
 import StudioPage from './studio/StudioPage';
 
-type Stage = 'menu' | 'studio' | 'editor' | 'history' | 'video' | 'design' | 'messenger';
+type Stage = 'menu' | 'studio' | 'editor' | 'history' | 'video' | 'design' | 'messenger' | 'services';
 
 /**
  * JAHANGIRI STUDIO — استودیو جهانگیری
@@ -69,6 +70,7 @@ export default function App() {
     );
   if (stage === 'video') return <VideoEditorPage onMenu={() => setStage('menu')} />;
   if (stage === 'design') return <DesignStudioPage onMenu={() => setStage('menu')} />;
+  if (stage === 'services') return <ServicesPage onMenu={() => setStage('menu')} />;
   if (stage === 'messenger')
     return <MessengerPage onMenu={() => setStage('menu')} initialRoom={ROOM_PARAM} />;
   if (stage === 'history')
@@ -90,6 +92,7 @@ export default function App() {
       onVideo={() => setStage('video')}
       onDesign={() => setStage('design')}
       onMessenger={() => setStage('messenger')}
+      onServices={() => setStage('services')}
       onLogout={handleLogout}
     />
   );

@@ -260,15 +260,15 @@ export default function MessengerPage({ onMenu, initialRoom }: Props) {
       <TopBar onMenu={onMenu} status={status} broker={broker}>
         <button
           onClick={() => copy(roomLink, 'لینک اتاق کپی شد ✓')}
-          className="flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 text-xs transition-colors"
+          className="flex items-center gap-1.5 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/40 px-3 py-1.5 text-xs transition-colors"
           title="کپی لینک اتاق"
         >
-          <span className="font-mono tracking-widest text-green-300 font-black" dir="ltr">
+          <span className="font-mono tracking-widest text-cyan-300 font-black" dir="ltr">
             {room}
           </span>
           <Copy className="w-3.5 h-3.5 text-white/60" />
         </button>
-        <span className="hidden sm:flex items-center gap-1.5 text-[11px] text-white/55 bg-white/5 rounded-full px-3 py-1.5 border border-white/10">
+        <span className="hidden sm:flex items-center gap-1.5 text-[11px] text-cyan-100/85 bg-cyan-500/10 rounded-full px-3 py-1.5 border border-cyan-400/30">
           <Wifi className="w-3.5 h-3.5" style={{ color: status === 'online' ? '#34d399' : status === 'connecting' ? '#fbbf24' : '#f87171' }} />
           {statusLabel(status)}
           {onlineCount > 0 && ` • ${onlineCount.toLocaleString('fa-IR')} نفر آنلاین`}
@@ -347,11 +347,12 @@ export default function MessengerPage({ onMenu, initialRoom }: Props) {
       </div>
 
       {/* نوار پایین شناور موبایل */}
-      <nav data-mobile-bar className="msg-edge lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full bg-slate-900/95 backdrop-blur-xl px-2.5 py-1.5 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.95)]">
+      <nav data-mobile-bar className="msg-edge lg:hidden fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full bg-slate-900/95 backdrop-blur-xl px-2.5 py-1.5 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.95)]">
         <MobileTab active={tab === 'chat'} onClick={() => setTab('chat')} label="پیام‌ها" icon={<MessageCircle style={{ width: 18, height: 18 }} />} />
         <MobileTab active={tab === 'profile'} onClick={() => setTab('profile')} label="حساب" icon={<User style={{ width: 18, height: 18 }} />} />
         <MobileTab active={tab === 'settings'} onClick={() => setTab('settings')} label="تنظیمات" icon={<SettingsIcon style={{ width: 18, height: 18 }} />} />
       </nav>
+      <style>{`@media (max-width: 1023px) { nav[data-mobile-bar] { bottom: max(0.75rem, env(safe-area-inset-bottom)); } }`}</style>
 
       {toast && (
         <div className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 border border-white/20 text-white text-sm px-5 py-2.5 rounded-xl shadow-2xl pointer-events-none">
@@ -365,23 +366,30 @@ export default function MessengerPage({ onMenu, initialRoom }: Props) {
 /* ───────── نوار بالا ───────── */
 function TopBar({ onMenu, status, broker, children }: { onMenu: () => void; status: BusStatus; broker: string; children?: React.ReactNode }) {
   return (
-    <header className="shrink-0 border-b border-white/10 bg-black/60 backdrop-blur-xl px-3 sm:px-4 py-2.5 flex items-center gap-2.5">
+    <header className="relative shrink-0 border-b border-white/10 bg-gradient-to-l from-cyan-500/[0.14] via-black/80 to-black/80 backdrop-blur-xl px-3 sm:px-4 py-2.5 flex items-center gap-2.5">
+      {/* خط نورانی یخی زیر هدر */}
+      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-300/70 to-transparent" />
       <button
         onClick={onMenu}
-        className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 grid place-items-center transition-colors active:scale-95"
+        className="w-10 h-10 rounded-2xl bg-white/10 hover:bg-white/20 hover:text-cyan-200 grid place-items-center transition-all active:scale-95"
         title="بازگشت به منو"
       >
         <ArrowLeft className="w-5 h-5" />
       </button>
+      <div className="w-9 h-9 rounded-2xl bg-cyan-400/15 ring-1 ring-cyan-300/40 grid place-items-center text-cyan-200 shrink-0 shadow-[0_0_16px_-6px_rgba(34,211,238,0.8)]">
+        <MessageCircle className="w-5 h-5" />
+      </div>
       <div className="min-w-0">
-        <div className="font-black text-sm sm:text-base leading-tight">پیام‌رسان</div>
-        <div className="flex items-center gap-1.5 text-[10px] text-white/45">
+        <div className="font-black text-sm sm:text-base leading-tight bg-gradient-to-l from-cyan-200 via-white to-white bg-clip-text text-transparent">
+          پیام‌رسان جهانگیری
+        </div>
+        <div className="flex items-center gap-1.5 text-[10px] text-white/50">
           <span
             className="w-1.5 h-1.5 rounded-full animate-pulse"
             style={{ background: status === 'online' ? '#34d399' : status === 'connecting' ? '#fbbf24' : '#f87171' }}
           />
           {statusLabel(status)}
-          {broker && status === 'online' && <span className="text-white/30">• {broker}</span>}
+          {broker && status === 'online' && <span className="text-cyan-200/40">• {broker}</span>}
         </div>
       </div>
       <div className="flex-1" />

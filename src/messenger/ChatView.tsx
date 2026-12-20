@@ -788,7 +788,7 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
   return (
     <div className="flex flex-col h-full relative bg-[#0a0a0c]">
       {/* لیست پیام‌ها */}
-      <div ref={listRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-3">
+      <div ref={listRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-3 mx-auto w-full max-w-3xl">
         {sorted.length === 0 && (
           <div className="h-full grid place-items-center">
             <div className="text-center bg-white/5 border border-cyan-400/25 rounded-3xl px-8 py-7 max-w-sm shadow-[0_0_40px_-18px_rgba(34,211,238,0.5)]">
@@ -834,7 +834,7 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
 
       {/* نوار تایپ */}
       {typingNames.length > 0 && (
-        <div className="px-4 sm:px-6 pb-1 text-xs text-white/55 flex items-center gap-2">
+        <div className="px-4 sm:px-6 pb-1 text-xs text-white/55 flex items-center gap-2 mx-auto w-full max-w-3xl">
           <span className="flex gap-0.5">
             {[0, 1, 2].map((i) => (
               <span
@@ -850,7 +850,7 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
 
       {/* نوار ورودی */}
       <div className="border-t border-white/10 bg-black/50 backdrop-blur px-2.5 sm:px-4 py-3">
-        <div className="flex items-end gap-2">
+        <div className="mx-auto max-w-3xl flex items-end gap-2" style={{ paddingBottom: 'max(0px, env(safe-area-inset-bottom))' }}>
           {/* سنجاق — سمت راست کادر */}
           <div className="relative">
             <button
