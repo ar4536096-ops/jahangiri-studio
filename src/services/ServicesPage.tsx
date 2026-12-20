@@ -3,7 +3,9 @@
  * ماشین‌حساب دقیق (رندینگ ۱۲ رقمی بدون خطای اعشار) + یادداشت واقعی با ذخیرهٔ دائمی
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Calculator as CalcIcon, ChevronLeft, Plus, Search, StickyNote, Trash2 } from 'lucide-react';
+import { ArrowLeft, Calculator as CalcIcon, ChevronLeft, Copy, Globe, MapPin, Plus, Search, StickyNote, Trash2, X as XIcon } from 'lucide-react';
+import { LINKS, CATEGORIES, LINK_COUNT, type LinkDef } from './links';
+import { AREA_CODES, AREA_COUNT, PROVINCES } from './areaCodes';
 
 /* ───────── ابزار اعداد فارسی ───────── */
 const toFa = (s: string) => s.replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
@@ -472,9 +474,201 @@ function NotesApp() {
   );
 }
 
+/* ───────── لینک‌های اداری با سرچ ───────── */
+function LinksTab() {
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState<string | null>(null);
+  const query = q.trim().toLowerCase();
+  const filtered = LINKS.filter((l) => {
+    if (cat && l.c !== cat) return false;
+    if (!query) return true;
+    return l.n.toLowerCase().includes(query) || l.d.includes(q.trim()) || l.u.toLowerCase().includes(query);
+  });
+
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      {/* سرچ */}
+      <div className="relative mb-3">
+        <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-cyan-300/70 pointer-events-none" style={{ width: 18, height: 18 }} />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={`سرچ در ${toFa(String(LINK_COUNT))} لینک اداری… (نام، توضیح یا دامنه)`}
+          data-links-search
+          className="w-full rounded-2xl bg-white/[0.08] border border-cyan-400/25 pr-11 pl-10 py-3.5 text-sm outline-none focus:border-cyan-300/60 focus:shadow-[0_0_0_3px_rgba(34,211,238,0.14)] transition-all placeholder:text-white/35"
+        />
+        {q && (
+          <button onClick={() => setQ('')} className="absolute left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 grid place-items-center" title="پاک کردن جستجو">
+            <XIcon className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* دسته‌ها */}
+      <div className="flex gap-1.5 overflow-x-auto pb-2 -mx-1 px-1 mb-2" style={{ scrollbarWidth: 'thin' }}>
+        <button
+          onClick={() => setCat(null)}
+          className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-black border transition-all ${
+            cat === null ? 'bg-cyan-400/25 border-cyan-300/60 text-cyan-100' : 'bg-white/[0.07] border-white/12 text-white/60 hover:text-white'
+          }`}
+        >
+          همه
+        </button>
+        {CATEGORIES.map((c) => (
+          <button
+            key={c.key}
+            onClick={() => setCat(cat === c.key ? null : c.key)}
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-black border transition-all ${
+              cat === c.key ? 'bg-cyan-400/25 border-cyan-300/60 text-cyan-100' : 'bg-white/[0.07] border-white/12 text-white/60 hover:text-white'
+            }`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="text-[11px] text-white/45 pb-2">
+        {toFa(String(filtered.length))} نتیجه {query || cat ? 'از ' + toFa(String(LINK_COUNT)) : '• همه با لینک مستقیم و توضیح'}
+      </div>
+
+      {/* فهرست */}
+      {filtered.length === 0 ? (
+        <div className="flex-1 grid place-items-center">
+          <div className="text-center bg-white/[0.05] border border-cyan-400/25 rounded-3xl px-8 py-8 max-w-sm">
+            <div className="text-4xl mb-2">🔍</div>
+            <p className="font-black">چیزی پیدا نشد</p>
+            <p className="text-sm text-white/55 mt-1.5">عبارت دیگری را امتحان کنید.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pb-2 -mx-1 px-1">
+          {filtered.map((l, i) => (
+            <a
+              key={l.u + i}
+              href={l.u}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block rounded-2xl bg-white/[0.07] hover:bg-cyan-400/[0.10] hover:border-cyan-300/40 border border-white/10 px-4 py-3.5 transition-all group"
+            >
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-black text-sm">{l.n}</span>
+                {l.l === 1 && (
+                  <span className="text-[10px] font-black rounded-full bg-cyan-400/20 border border-cyan-300/50 text-cyan-100 px-2 py-0.5">ورود مستقیم</span>
+                )}
+                <span className="flex-1" />
+                <span className="text-[10px] text-white/40 group-hover:text-cyan-200/70 transition-colors" dir="ltr">
+                  {l.u.replace(/^https?:\/\//, '').split('/')[0]}
+                </span>
+              </div>
+              <div className="text-xs text-white/55 mt-1 leading-6">{l.d}</div>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ───────── کد منطقه — کد شهرهای ایران ───────── */
+function AreaTab() {
+  const [q, setQ] = useState('');
+  const [copied, setCopied] = useState<string | null>(null);
+  const query = q.trim().toLowerCase();
+  const filtered = AREA_CODES.filter((r) => !query || r.city.toLowerCase().includes(query) || r.prov.includes(q.trim()) || r.code.includes(query));
+
+  const copy = (code: string, id: string) => {
+    try {
+      void navigator.clipboard.writeText(code);
+      setCopied(id);
+      window.setTimeout(() => setCopied(null), 1400);
+    } catch {
+      /* بدون کلیپ‌بورد */
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      <div className="relative mb-3">
+        <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-cyan-300/70 pointer-events-none" style={{ width: 18, height: 18 }} />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="سرچ شهر یا استان… (مثلاً تبریز، یزد، چابهار)"
+          data-area-search
+          className="w-full rounded-2xl bg-white/[0.08] border border-cyan-400/25 pr-11 pl-4 py-3.5 text-sm outline-none focus:border-cyan-300/60 focus:shadow-[0_0_0_3px_rgba(34,211,238,0.14)] transition-all placeholder:text-white/35"
+        />
+      </div>
+
+      {/* کدهای استان (۳۱ استان) */}
+      {!q && (
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 mb-3">
+          {PROVINCES.map((pv) => {
+            const pc = AREA_CODES.find((r) => r.prov === pv)?.pcode ?? '';
+            return (
+              <button
+                key={pv}
+                onClick={() => copy(pc, 'p' + pv)}
+                className="rounded-xl bg-white/[0.06] border border-white/10 px-2 py-2 text-right hover:border-cyan-300/40 transition-all active:scale-95"
+                title={`کپی کد ${pv}`}
+              >
+                <div className="text-[10px] text-white/55 truncate">{pv}</div>
+                <div className="text-sm font-black text-cyan-200" dir="ltr">
+                  {toFa(pc)}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="text-[11px] text-white/45 pb-2">{toFa(String(q ? filtered.length : AREA_COUNT))} شهر در {toFa('31')} استان — برای تماس: کد شهر + شماره</div>
+
+      {filtered.length === 0 ? (
+        <div className="flex-1 grid place-items-center">
+          <div className="text-center bg-white/[0.05] border border-cyan-400/25 rounded-3xl px-8 py-8 max-w-sm">
+            <div className="text-4xl mb-2">📍</div>
+            <p className="font-black">شهری پیدا نشد</p>
+          </div>
+        </div>
+      ) : (
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pb-2 -mx-1 px-1">
+          {filtered.map((r, i) => {
+            const id = r.prov + r.city + i;
+            return (
+              <div key={id} className="flex items-center gap-3 rounded-xl bg-white/[0.06] border border-white/10 px-4 py-2.5 hover:border-cyan-300/30 transition-colors">
+                <div className="min-w-0 flex-1">
+                  <div className="font-black text-sm">{r.city}</div>
+                  <div className="text-[10px] text-white/45">{r.prov}</div>
+                </div>
+                <button
+                  onClick={() => copy(r.code, id)}
+                  className="flex items-center gap-2 rounded-xl bg-cyan-400/12 border border-cyan-300/40 px-3 py-2 hover:bg-cyan-400/25 transition-all active:scale-95"
+                  title={`کپی کد ${r.city}`}
+                >
+                  <span className="font-mono font-black text-cyan-100 text-sm" dir="ltr">
+                    {toFa(r.code)}
+                  </span>
+                  {copied === id ? (
+                    <span className="text-[10px] text-green-300 font-black">کپی ✓</span>
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-cyan-200/80" />
+                  )}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <p className="text-[10px] text-white/40 pt-2 leading-5">
+        نکته: در استان‌های همکد (تهران ۰۲۱، مازندران ۰۱۱ و…) کد استان جلوی همهٔ شهرها گرفته می‌شود؛ برای شهرهای دیگر کد شهر بالا را بگیرید.
+      </p>
+    </div>
+  );
+}
+
 /* ───────── صفحهٔ خدمات ───────── */
 export default function ServicesPage({ onMenu }: { onMenu: () => void }) {
-  const [tab, setTab] = useState<'calc' | 'notes'>('calc');
+  const [tab, setTab] = useState<'calc' | 'notes' | 'links' | 'area'>('calc');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -500,24 +694,26 @@ export default function ServicesPage({ onMenu }: { onMenu: () => void }) {
             <div className="font-black text-base leading-tight bg-gradient-to-l from-cyan-200 to-white bg-clip-text text-transparent">
               خدمات جهانگیری
             </div>
-            <div className="text-[10px] text-white/45">ماشین‌حساب و یادداشت — برای گوشی و کامپیوتر</div>
+            <div className="text-[10px] text-white/45">{`ماشین‌حساب، یادداشت، ${toFa(String(LINK_COUNT))} لینک اداری و کد منطقهٔ شهرها`}</div>
           </div>
         </div>
       </header>
 
       <div className="max-w-3xl mx-auto px-4 py-5">
         {/* تب‌های segmented اپلی */}
-        <div className="relative flex rounded-3xl bg-white/[0.07] border border-white/12 p-1.5 mb-5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-3xl bg-white/[0.07] border border-white/12 p-1.5 mb-5">
           {(
             [
               { k: 'calc', label: 'ماشین‌حساب', icon: <CalcIcon className="w-4 h-4" /> },
               { k: 'notes', label: 'یادداشت', icon: <StickyNote className="w-4 h-4" /> },
+              { k: 'links', label: 'لینک‌ها', icon: <Globe className="w-4 h-4" /> },
+              { k: 'area', label: 'کد منطقه', icon: <MapPin className="w-4 h-4" /> },
             ] as const
           ).map((t) => (
             <button
               key={t.k}
               onClick={() => setTab(t.k)}
-              className={`flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-black transition-all active:scale-95 ${
+              className={`flex items-center justify-center gap-1.5 rounded-2xl py-3 text-xs sm:text-sm font-black transition-all active:scale-95 ${
                 tab === t.k
                   ? 'bg-gradient-to-br from-cyan-300/90 to-sky-500/90 text-slate-900 shadow-[0_10px_26px_-14px_rgba(34,211,238,0.9)]'
                   : 'text-white/60 hover:text-white hover:bg-white/[0.06]'
@@ -529,7 +725,12 @@ export default function ServicesPage({ onMenu }: { onMenu: () => void }) {
           ))}
         </div>
 
-        {tab === 'calc' ? <Calculator /> : <NotesApp />}
+        <div className="min-h-[60vh]">
+          {tab === 'calc' && <Calculator />}
+          {tab === 'notes' && <NotesApp />}
+          {tab === 'links' && <LinksTab />}
+          {tab === 'area' && <AreaTab />}
+        </div>
       </div>
     </div>
   );
