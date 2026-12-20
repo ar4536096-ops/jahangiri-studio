@@ -6,18 +6,30 @@ import PhotoEditorPage from './editor/PhotoEditorPage';
 import HistoryPage from './history/HistoryPage';
 import VideoEditorPage from './video/VideoEditorPage';
 import DesignStudioPage from './design/DesignStudioPage';
+import MessengerPage from './messenger/MessengerPage';
 import StudioPage from './studio/StudioPage';
 
-type Stage = 'menu' | 'studio' | 'editor' | 'history' | 'video' | 'design';
+type Stage = 'menu' | 'studio' | 'editor' | 'history' | 'video' | 'design' | 'messenger';
 
 /**
  * JAHANGIRI STUDIO — استودیو جهانگیری
  * دروازهٔ رمز عبور → منوی اصلی (کامپیوتر / گوشی / ویرایش عکس / تاریخچه‌ها) → محیط انتخابی
  * نشست در sessionStorage همین تب است؛ هر بار باز کردن سایت (تب تازه/رفرش)، رمز دوباره لازم است.
  */
+function readRoomParam(): string | null {
+  try {
+    const r = new URLSearchParams(window.location.search).get('room');
+    return r && /^[A-Za-z0-9]{4,12}$/.test(r) ? r.toUpperCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+const ROOM_PARAM = readRoomParam();
+
 export default function App() {
   const [authed, setAuthed] = useState<boolean>(() => !!getSession());
-  const [stage, setStage] = useState<Stage>('menu');
+  const [stage, setStage] = useState<Stage>(() => (ROOM_PARAM ? 'messenger' : 'menu'));
   const [resumeId, setResumeId] = useState<string | null>(null);
 
   // اگر نشست (حداکثر ۱۲ ساعت) منقضی شد، خروج امن به صفحهٔ ورود
@@ -42,7 +54,7 @@ export default function App() {
 
   const handleLogin = () => {
     setAuthed(true);
-    setStage('menu');
+    setStage(ROOM_PARAM ? 'messenger' : 'menu');
   };
 
   if (!authed) return <LoginPage onLogin={handleLogin} />;
@@ -57,6 +69,8 @@ export default function App() {
     );
   if (stage === 'video') return <VideoEditorPage onMenu={() => setStage('menu')} />;
   if (stage === 'design') return <DesignStudioPage onMenu={() => setStage('menu')} />;
+  if (stage === 'messenger')
+    return <MessengerPage onMenu={() => setStage('menu')} initialRoom={ROOM_PARAM} />;
   if (stage === 'history')
     return (
       <HistoryPage
@@ -75,6 +89,7 @@ export default function App() {
       onHistory={() => setStage('history')}
       onVideo={() => setStage('video')}
       onDesign={() => setStage('design')}
+      onMessenger={() => setStage('messenger')}
       onLogout={handleLogout}
     />
   );

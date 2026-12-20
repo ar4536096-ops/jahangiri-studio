@@ -3,7 +3,7 @@
  * سه بخش جدا و حرفه‌ای: نسخه کامپیوتر (استودیو)، نسخه گوشی (تخته) و ویرایش عکس‌ها
  */
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Clapperboard, History, ImagePlus, LogOut, Monitor, PenTool, Smartphone } from 'lucide-react';
+import { ArrowLeft, Clapperboard, History, ImagePlus, LogOut, Monitor, PenTool, Send, Smartphone } from 'lucide-react';
 
 interface Props {
   onComputer: () => void;
@@ -11,10 +11,11 @@ interface Props {
   onHistory: () => void;
   onVideo: () => void;
   onDesign: () => void;
+  onMessenger: () => void;
   onLogout: () => void;
 }
 
-type CardKey = 'computer' | 'phone' | 'editor' | 'history' | 'video' | 'design';
+type CardKey = 'computer' | 'phone' | 'editor' | 'history' | 'video' | 'design' | 'messenger';
 
 interface CardDef {
   key: CardKey;
@@ -96,9 +97,20 @@ const CARDS: CardDef[] = [
     ctaClass: 'text-orange-700 group-hover:text-orange-800',
     glow: 'rgba(249,115,22,.16)',
   },
+  {
+    key: 'messenger',
+    title: 'پیام‌رسان',
+    desc: 'چت واقعی و زنده با کد و لینک اتاق، استیکر، نظرسنجی، ری‌اکشن، تیک خوانده و ویرایش پیام.',
+    chips: ['چت واقعی', 'استیکر و نظرسنجی', 'تیک خوانده'],
+    icon: Send,
+    iconClass: 'from-green-400 to-emerald-600',
+    cta: 'شروع گفتگو',
+    ctaClass: 'text-green-700 group-hover:text-green-800',
+    glow: 'rgba(16,185,129,.16)',
+  },
 ];
 
-export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onDesign, onLogout }: Props) {
+export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onDesign, onMessenger, onLogout }: Props) {
   const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
@@ -116,6 +128,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onD
     else if (key === 'history') onHistory();
     else if (key === 'video') onVideo();
     else if (key === 'design') onDesign();
+    else if (key === 'messenger') onMessenger();
     else window.location.href = 'takhteh.html';
   };
 
@@ -152,7 +165,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onD
         </div>
 
         {/* سه کارت — کامپیوتر اول (راست در فارسی، بالا در موبایل) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7 gap-4 sm:gap-5">
           {CARDS.map((c, i) => {
             const Icon = c.icon;
             const recommended = c.key === 'computer' ? !isTouch : c.key === 'phone' ? isTouch : false;
@@ -199,7 +212,7 @@ export default function MenuPage({ onComputer, onEditor, onHistory, onVideo, onD
                   <span className={`text-sm font-black transition-all ${c.ctaClass}`}>{c.cta}</span>
                   <span
                     className={`inline-flex w-9 h-9 rounded-xl bg-lilac-50 text-lilac-700 items-center justify-center transition-all duration-200 group-hover:-translate-x-1 ${
-                      c.key === 'phone' ? 'bg-teal-50 text-teal-700' : c.key === 'editor' ? 'bg-amber-50 text-amber-700' : c.key === 'video' ? 'bg-fuchsia-50 text-fuchsia-700' : c.key === 'design' ? 'bg-orange-50 text-orange-700' : ''
+                      c.key === 'phone' ? 'bg-teal-50 text-teal-700' : c.key === 'editor' ? 'bg-amber-50 text-amber-700' : c.key === 'video' ? 'bg-fuchsia-50 text-fuchsia-700' : c.key === 'design' ? 'bg-orange-50 text-orange-700' : c.key === 'messenger' ? 'bg-green-50 text-green-700' : ''
                     }`}
                   >
                     <ArrowLeft className="w-4.5 h-4.5" />
