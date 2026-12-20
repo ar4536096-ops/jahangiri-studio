@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Archive,
   BarChart3,
   Check,
   CheckCheck,
+  Download,
+  File as FileIcon,
+  FileAudio,
+  FileText,
   Image as ImageIcon,
   Paperclip,
   Pencil,
@@ -70,7 +75,7 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
   const [draft, setDraft] = useState('');
   const [panel, setPanel] = useState<'none' | 'stickers' | 'attach'>('none');
   const [pollOpen, setPollOpen] = useState(false);
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; name: string } | null>(null);
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
@@ -355,6 +360,50 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
     }
   };
 
+  const downloadDataUrl = (url: string, name: string) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  const sendFile = async (file: File) => {
+    if (!requireOnline()) return;
+    if (file.type.startsWith('image/')) {
+      void sendImage(file);
+      return;
+    }
+    try {
+      const data: string = await new Promise((res, rej) => {
+        const rd = new FileReader();
+        rd.onload = () => res(String(rd.result));
+        rd.onerror = () => rej(new Error('read'));
+        rd.readAsDataURL(file);
+      });
+      if (data.length > 860_000) {
+        showToast('فایل بزرگ است — حداکثر حدود ۶۰۰ کیلوبایت');
+        return;
+      }
+      pushMsg({
+        id: newId('m'),
+        roomId: room,
+        senderId: profile.id,
+        senderName: profile.name,
+        kind: 'file',
+        data,
+        fileName: file.name,
+        fileMime: file.type || 'application/octet-stream',
+        fileSize: file.size,
+        ts: Date.now(),
+      });
+      showToast('فایل ارسال شد ✓');
+    } catch {
+      showToast('خواندن فایل ناموفق بود');
+    }
+  };
+
   const saveEdit = () => {
     if (!editing) return;
     const text = editing.text.trim();
@@ -374,7 +423,7 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
     setMsgs((prev) => {
       const m = prev[id];
       if (!m) return prev;
-      const nm: Msg = { ...m, deleted: true, text: undefined, image: undefined, poll: undefined, sticker: undefined, reactions: undefined };
+      const nm: Msg = { ...m, deleted: true, text: undefined, image: undefined, data: undefined, fileName: undefined, fileMime: undefined, fileSize: undefined, poll: undefined, sticker: undefined, reactions: undefined };
       bus.publishMsg(room, nm.id, nm);
       return { ...prev, [nm.id]: nm };
     });
@@ -474,25 +523,67 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
         if (!st) return null;
         return (
           <div
-            className="w-44 sm:w-52 rounded-3xl p-4 shadow-lg flex flex-col items-center justify-center gap-2 border border-white/15"
-            style={{ background: `linear-gradient(135deg, ${st.from}, ${st.to})` }}
+            className="w-48 sm:w-56 rounded-[26px] p-5 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.9)] flex flex-col items-center justify-center gap-2.5 border border-white/25 relative overflow-hidden"
+            style={{ background: `linear-gradient(145deg, ${st.from}, ${st.to})` }}
           >
-            <span className="text-5xl drop-shadow-lg">{st.emoji}</span>
-            <span className="text-white font-black text-xl text-center leading-7 drop-shadow">{st.text}</span>
+            <span className="absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-black/20 pointer-events-none" />
+            <span className="text-7xl drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)] msg-sticker-emoji relative">{st.emoji}</span>
+            <span className="text-white font-black text-2xl text-center leading-8 drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] relative">{st.text}</span>
           </div>
         );
       }
       if (m.kind === 'image' && m.image) {
         return (
-          <button onClick={() => setLightbox(m.image!)} className="block rounded-2xl overflow-hidden border border-white/15 max-w-[260px] hover:brightness-110 transition">
-            <img src={m.image} alt="عکس پیام" className="w-full h-auto max-h-72 object-cover" />
-          </button>
+          <div className="relative max-w-[260px]">
+            <button
+              onClick={() => setLightbox({ src: m.image!, name: `عکس-${m.id.slice(0, 8)}.jpg` })}
+              className="block rounded-[20px] overflow-hidden border border-white/20 shadow-[0_14px_34px_-16px_rgba(0,0,0,0.9)] hover:brightness-110 transition"
+              title="نمایش عکس"
+            >
+              <img src={m.image} alt="عکس پیام" className="w-full h-auto max-h-72 object-cover" />
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                downloadDataUrl(m.image!, `عکس-${m.id.slice(0, 8)}.jpg`);
+              }}
+              className="absolute bottom-2 left-2 w-8 h-8 rounded-full bg-black/55 backdrop-blur border border-white/25 text-white grid place-items-center hover:bg-black/75 active:scale-95 transition-all"
+              title="دانلود"
+            >
+              <Download className="w-4 h-4" />
+            </button>
+          </div>
+        );
+      }
+      if (m.kind === 'file') {
+        const mime = m.fileMime ?? '';
+        const FIcon = mime.includes('pdf') ? FileText : mime.startsWith('audio') ? FileAudio : mime.includes('zip') || mime.includes('compress') || mime.includes('archive') ? Archive : FileIcon;
+        const kb = Math.max(1, Math.round((m.fileSize ?? 0) / 1024));
+        return (
+          <div className="w-64 sm:w-72 rounded-[20px] bg-gradient-to-br from-white/[0.14] to-white/[0.07] border border-white/[0.14] shadow-[0_14px_34px_-16px_rgba(0,0,0,0.9)] p-3.5 flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-cyan-400/15 ring-1 ring-cyan-300/40 grid place-items-center text-cyan-200 shrink-0">
+              <FIcon className="w-5 h-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-black truncate" dir="auto" title={m.fileName}>
+                {m.fileName}
+              </div>
+              <div className="text-[11px] text-white/50 mt-0.5">{faNum(kb)} کیلوبایت</div>
+            </div>
+            <button
+              onClick={() => downloadDataUrl(m.data!, m.fileName ?? 'فایل')}
+              className="shrink-0 flex items-center gap-1 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/35 ring-1 ring-cyan-300/40 text-cyan-100 text-xs font-black px-3 py-2 active:scale-95 transition-all"
+              title="دانلود فایل"
+            >
+              <Download className="w-3.5 h-3.5" /> دانلود
+            </button>
+          </div>
         );
       }
       if (m.kind === 'poll' && m.poll) {
         const total = m.poll.options.reduce((a, o) => a + o.votes.length, 0) || 0;
         return (
-          <div className="w-64 sm:w-72 rounded-2xl bg-white/10 border border-white/15 p-3.5 space-y-2.5">
+          <div className="w-64 sm:w-72 rounded-[22px] bg-gradient-to-b from-white/[0.13] to-white/[0.06] border border-white/[0.15] shadow-[0_14px_34px_-18px_rgba(0,0,0,0.95)] p-3.5 space-y-2.5">
             <div className="flex items-center gap-1.5 text-xs text-white/60 font-bold">
               <BarChart3 className="w-3.5 h-3.5" /> نظرسنجی {m.poll.closed && '— بسته'}
             </div>
@@ -533,10 +624,12 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
       }
       return (
         <div
-          className={`max-w-[85%] lg:max-w-[55%] rounded-3xl px-4 py-2.5 text-[15px] leading-7 whitespace-pre-wrap break-words shadow-md ${
-            mine ? 'text-white rounded-tr-lg' : 'bg-white/10 text-white/95 rounded-tl-lg border border-white/10'
+          className={`max-w-[85%] lg:max-w-[55%] px-4 py-2.5 text-[15px] leading-[1.8] whitespace-pre-wrap break-words ${
+            mine
+              ? 'text-white rounded-[20px] rounded-br-[8px] shadow-[0_14px_34px_-16px_rgba(0,0,0,0.95)]'
+              : 'text-white/95 rounded-[20px] rounded-bl-[8px] border border-white/[0.14] bg-gradient-to-br from-white/[0.14] to-white/[0.07] shadow-[0_14px_34px_-18px_rgba(0,0,0,0.95)]'
           }`}
-          style={mine ? { background: settings.accent } : undefined}
+          style={mine ? { background: `linear-gradient(160deg, ${settings.accent}, ${settings.accent}cc)`, boxShadow: `0 14px 34px -16px ${settings.accent}66` } : undefined}
         >
           {m.text}
         </div>
@@ -698,7 +791,7 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
       <div ref={listRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-3">
         {sorted.length === 0 && (
           <div className="h-full grid place-items-center">
-            <div className="text-center bg-white/5 border border-white/10 rounded-3xl px-8 py-7 max-w-sm">
+            <div className="text-center bg-white/5 border border-cyan-400/25 rounded-3xl px-8 py-7 max-w-sm shadow-[0_0_40px_-18px_rgba(34,211,238,0.5)]">
               <div className="text-4xl mb-2">💬</div>
               <p className="font-black">اتاق خالی است</p>
               <p className="text-sm text-white/55 mt-1.5 leading-6">اولین پیام را بفرستید یا لینک اتاق را برای دوستتان بفرستید تا بیاید.</p>
@@ -713,7 +806,7 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
           const prev = idx > 0 ? sorted[idx - 1] : null;
           const showName = m.senderId !== profile.id && (!prev || prev.senderId !== m.senderId);
           return (
-            <div key={m.id} className="space-y-1">
+            <div key={m.id} className="space-y-1 msg-in">
               {showDay && (
                 <div className="flex justify-center my-3">
                   <span className="text-[11px] bg-white/10 border border-white/10 text-white/60 px-3.5 py-1 rounded-full backdrop-blur">{day}</span>
@@ -775,11 +868,22 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
                 <button
                   onClick={() => {
                     setPanel('none');
+                    if (fileRef.current) fileRef.current.accept = 'image/*';
                     fileRef.current?.click();
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm transition-colors"
                 >
                   <ImageIcon className="text-sky-300" style={{ width: 18, height: 18 }} /> عکس بفرست
+                </button>
+                <button
+                  onClick={() => {
+                    setPanel('none');
+                    if (fileRef.current) fileRef.current.accept = '*/*';
+                    fileRef.current?.click();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm transition-colors"
+                >
+                  <FileText className="text-cyan-300" style={{ width: 18, height: 18 }} /> فایل بفرست
                 </button>
                 <button
                   onClick={() => {
@@ -799,8 +903,10 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) void sendImage(f);
                 e.target.value = '';
+                if (!f) return;
+                if (f.type.startsWith('image/')) void sendImage(f);
+                else void sendFile(f);
               }}
             />
           </div>
@@ -818,7 +924,7 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
             }}
             rows={1}
             placeholder="پیام بنویسید…"
-            className="flex-1 resize-none rounded-3xl bg-white/10 border border-white/15 px-4 py-3 text-[15px] text-white placeholder-white/40 outline-none focus:border-white/30 transition-colors max-h-36"
+            className="flex-1 resize-none rounded-[24px] bg-white/10 border border-white/15 px-4 py-3 text-[15px] text-white placeholder-white/40 outline-none focus:border-cyan-300/50 focus:shadow-[0_0_0_3px_rgba(34,211,238,0.14)] transition-all max-h-36"
           />
 
           {/* استیکر */}
@@ -859,12 +965,13 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
                 <button
                   key={s.id}
                   onClick={() => sendSticker(s.id)}
-                  className="rounded-2xl p-2.5 flex flex-col items-center gap-1 border border-white/15 hover:scale-105 active:scale-95 transition-transform"
-                  style={{ background: `linear-gradient(135deg, ${s.from}, ${s.to})` }}
+                  className="rounded-2xl p-2.5 flex flex-col items-center gap-1 border border-white/25 shadow-[0_8px_20px_-10px_rgba(0,0,0,0.9)] hover:scale-105 active:scale-95 transition-transform relative overflow-hidden"
+                  style={{ background: `linear-gradient(145deg, ${s.from}, ${s.to})` }}
                   title={s.text}
                 >
-                  <span className="text-2xl">{s.emoji}</span>
-                  <span className="text-[11px] font-black text-white text-center leading-4 drop-shadow">{s.text}</span>
+                  <span className="absolute inset-0 bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
+                  <span className="text-2xl relative drop-shadow">{s.emoji}</span>
+                  <span className="text-[11px] font-black text-white text-center leading-4 drop-shadow relative">{s.text}</span>
                 </button>
               ))}
             </div>
@@ -878,10 +985,29 @@ export default function ChatView({ room, profile, settings, bus, clearSignal }: 
       {/* نمایش بزرگ عکس */}
       {lightbox && (
         <div className="fixed inset-0 z-50 bg-black/90 grid place-items-center p-6" onClick={() => setLightbox(null)}>
-          <img src={lightbox} alt="نمایش عکس" className="max-w-full max-h-full rounded-2xl shadow-2xl" />
-          <button className="absolute top-5 left-5 w-11 h-11 rounded-full bg-white/15 text-white grid place-items-center hover:bg-white/25" title="بستن">
-            <X className="w-5 h-5" />
-          </button>
+          <img src={lightbox.src} alt="نمایش عکس" className="max-w-full max-h-full rounded-2xl shadow-2xl" />
+          <div className="absolute top-5 left-5 flex gap-2.5">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                downloadDataUrl(lightbox.src, lightbox.name);
+              }}
+              className="w-11 h-11 rounded-full bg-white/15 text-white grid place-items-center hover:bg-white/25 active:scale-95 transition-all"
+              title="دانلود عکس"
+            >
+              <Download className="w-5 h-5" />
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightbox(null);
+              }}
+              className="w-11 h-11 rounded-full bg-white/15 text-white grid place-items-center hover:bg-white/25 active:scale-95 transition-all"
+              title="بستن"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       )}
 
@@ -920,7 +1046,7 @@ function PollDialog({ accent, onClose, onCreate }: { accent: string; onClose: ()
             <input
               value={o}
               onChange={(e) => setOpts(opts.map((x, j) => (j === i ? e.target.value : x)))}
-              placeholder={`گزینه ${i + 1}…`}
+              placeholder={`گزینه ${faNum(i + 1)}…`}
               className="flex-1 rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm outline-none focus:border-white/30"
             />
             {opts.length > 2 && (

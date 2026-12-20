@@ -11,12 +11,17 @@ export interface Msg {
   roomId: string;
   senderId: string;
   senderName: string;
-  kind: 'text' | 'sticker' | 'image' | 'poll';
+  kind: 'text' | 'sticker' | 'image' | 'file' | 'poll';
   text?: string;
   sticker?: string;
   image?: string;
   poll?: { q: string; options: PollOption[]; closed: boolean };
   ts: number;
+  fileName?: string;
+  fileMime?: string;
+  fileSize?: number;
+  /** payload فایل (dataURL) */
+  data?: string;
   edited?: boolean;
   deleted?: boolean;
   reactions?: Record<string, string[]>;
@@ -41,12 +46,12 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   ticks: true,
   saveLocal: true,
-  accent: '#2563eb',
+  accent: '#22d3ee',
 };
 
 export const AVATAR_EMOJIS = ['😀', '😎', '🤓', '🦊', '🐱', '🐶', '🦁', '🐼', '🚀', '⭐', '🔥', '💯', '🎓', '📚', '🎯', '👑'];
 export const AVATAR_COLORS = ['#2563eb', '#10b981', '#a855f7', '#ec4899', '#f59e0b', '#ef4444', '#0ea5e9', '#64748b'];
-export const ACCENT_COLORS = ['#2563eb', '#10b981', '#a855f7', '#ec4899', '#f59e0b', '#ef4444'];
+export const ACCENT_COLORS = ['#22d3ee', '#2563eb', '#10b981', '#a855f7', '#ec4899', '#f59e0b', '#ef4444'];
 
 export const PROFILE_KEY = 'jahan.msg.profile';
 export const SETTINGS_KEY = 'jahan.msg.settings';

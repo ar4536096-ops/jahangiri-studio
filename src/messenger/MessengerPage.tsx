@@ -238,6 +238,25 @@ export default function MessengerPage({ onMenu, initialRoom }: Props) {
   /* ───────── داخل اتاق ───────── */
   return (
     <div className="h-screen flex flex-col text-white overflow-hidden" style={{ fontFamily: iOSFont, background: '#08080a' }}>
+      <style>{`
+        @keyframes msgEdgeMove { 0% { background-position: 0% 50%; } 50% { background-position: 300% 50%; } 100% { background-position: 0% 50%; } }
+        .msg-edge { position: relative; }
+        .msg-edge::after {
+          content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+          background: linear-gradient(100deg, #22d3ee, #a5f3fc, #67e8f9, #e0f2fe, #22d3ee, #a5f3fc, #22d3ee);
+          background-size: 300% 100%;
+          animation: msgEdgeMove 4s linear infinite;
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          -webkit-mask-composite: xor; mask-composite: exclude;
+          pointer-events: none;
+        }
+        @keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+        .msg-in { animation: msgIn 0.26s cubic-bezier(0.2, 0.85, 0.3, 1); }
+        @keyframes msgStickerPop { 0% { transform: scale(0.5); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+        .msg-sticker-emoji { animation: msgStickerPop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+        @keyframes msgGlowPulse { 0%, 100% { box-shadow: 0 0 10px -3px rgba(34, 211, 238, 0.55); } 50% { box-shadow: 0 0 18px -3px rgba(34, 211, 238, 0.9); } }
+        .msg-active-glow { animation: msgGlowPulse 2.4s ease-in-out infinite; }
+      `}</style>
       <TopBar onMenu={onMenu} status={status} broker={broker}>
         <button
           onClick={() => copy(roomLink, 'لینک اتاق کپی شد ✓')}
@@ -259,10 +278,10 @@ export default function MessengerPage({ onMenu, initialRoom }: Props) {
       <div className="flex-1 flex min-h-0">
         {/* ریل شناور دسکتاپ */}
         <nav className="hidden lg:flex flex-col items-center gap-2 w-20 shrink-0 py-4">
-          <div className="rounded-3xl bg-white/[0.06] border border-white/10 p-2 flex flex-col gap-1.5 w-16">
-            <NavBtn active={tab === 'chat'} onClick={() => setTab('chat')} label="پیام‌ها" icon={<MessageCircle className="w-5 h-5" />} accent={settings.accent} />
-            <NavBtn active={tab === 'profile'} onClick={() => setTab('profile')} label="حساب" icon={<User className="w-5 h-5" />} accent={settings.accent} />
-            <NavBtn active={tab === 'settings'} onClick={() => setTab('settings')} label="تنظیمات" icon={<SettingsIcon className="w-5 h-5" />} accent={settings.accent} />
+          <div className="msg-edge rounded-3xl bg-white/[0.07] backdrop-blur-xl p-2 flex flex-col gap-1.5 w-16 shadow-[0_10px_30px_-16px_rgba(0,0,0,0.9)]">
+            <NavBtn active={tab === 'chat'} onClick={() => setTab('chat')} label="پیام‌ها" icon={<MessageCircle className="w-5 h-5" />} />
+            <NavBtn active={tab === 'profile'} onClick={() => setTab('profile')} label="حساب" icon={<User className="w-5 h-5" />} />
+            <NavBtn active={tab === 'settings'} onClick={() => setTab('settings')} label="تنظیمات" icon={<SettingsIcon className="w-5 h-5" />} />
           </div>
           <button
             onClick={() => {
@@ -328,10 +347,10 @@ export default function MessengerPage({ onMenu, initialRoom }: Props) {
       </div>
 
       {/* نوار پایین شناور موبایل */}
-      <nav data-mobile-bar className="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full bg-slate-900/90 border border-white/15 backdrop-blur-xl px-2 py-1.5 shadow-2xl shadow-black/60">
-        <MobileTab active={tab === 'chat'} onClick={() => setTab('chat')} label="پیام‌ها" icon="💬" accent={settings.accent} />
-        <MobileTab active={tab === 'profile'} onClick={() => setTab('profile')} label="حساب" icon="👤" accent={settings.accent} />
-        <MobileTab active={tab === 'settings'} onClick={() => setTab('settings')} label="تنظیمات" icon="⚙️" accent={settings.accent} />
+      <nav data-mobile-bar className="msg-edge lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full bg-slate-900/95 backdrop-blur-xl px-2.5 py-1.5 shadow-[0_16px_40px_-16px_rgba(0,0,0,0.95)]">
+        <MobileTab active={tab === 'chat'} onClick={() => setTab('chat')} label="پیام‌ها" icon={<MessageCircle style={{ width: 18, height: 18 }} />} />
+        <MobileTab active={tab === 'profile'} onClick={() => setTab('profile')} label="حساب" icon={<User style={{ width: 18, height: 18 }} />} />
+        <MobileTab active={tab === 'settings'} onClick={() => setTab('settings')} label="تنظیمات" icon={<SettingsIcon style={{ width: 18, height: 18 }} />} />
       </nav>
 
       {toast && (
@@ -372,14 +391,15 @@ function TopBar({ onMenu, status, broker, children }: { onMenu: () => void; stat
 }
 
 /* ───────── دکمهٔ ریل دسکتاپ ───────── */
-function NavBtn({ active, onClick, label, icon, accent }: { active: boolean; onClick: () => void; label: string; icon: React.ReactNode; accent: string }) {
+function NavBtn({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: React.ReactNode }) {
   return (
     <button
       onClick={onClick}
-      className={`w-12 h-14 rounded-2xl flex flex-col items-center justify-center gap-1 text-[9px] transition-all active:scale-95 ${
-        active ? 'text-white shadow-lg' : 'text-white/50 hover:text-white hover:bg-white/10'
+      className={`w-12 h-14 rounded-2xl flex flex-col items-center justify-center gap-1 text-[9px] font-bold transition-all active:scale-95 ${
+        active
+          ? 'text-cyan-200 bg-cyan-400/15 ring-1 ring-cyan-300/50 msg-active-glow'
+          : 'text-white/55 hover:text-white hover:bg-white/10'
       }`}
-      style={active ? { background: accent } : undefined}
       title={label}
     >
       {icon}
@@ -389,16 +409,16 @@ function NavBtn({ active, onClick, label, icon, accent }: { active: boolean; onC
 }
 
 /* ───────── تب موبایل ───────── */
-function MobileTab({ active, onClick, label, icon, accent }: { active: boolean; onClick: () => void; label: string; icon: string; accent: string }) {
+function MobileTab({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: React.ReactNode }) {
   return (
     <button
       onClick={onClick}
-      className={`flex flex-col items-center justify-center gap-0.5 min-w-20 py-1.5 rounded-full text-[10px] transition-all active:scale-95 ${
-        active ? 'text-white shadow-md' : 'text-white/55'
+      className={`flex flex-col items-center justify-center gap-0.5 min-w-20 py-1.5 rounded-full text-[10px] font-bold transition-all active:scale-95 ${
+        active ? 'text-cyan-200 bg-cyan-400/15 ring-1 ring-cyan-300/50 msg-active-glow' : 'text-white/55 hover:text-white'
       }`}
-      style={active ? { background: accent } : undefined}
+      title={label}
     >
-      <span className="text-lg leading-none">{icon}</span>
+      {icon}
       {label}
     </button>
   );
